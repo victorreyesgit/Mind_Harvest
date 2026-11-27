@@ -75,7 +75,6 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .replybar .rq{flex:1;margin:0;font-size:14px}
 .cloudb{position:relative}.cloudb::after{content:'';position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:0}
 .cloudb[data-backup=ok]::after{background:#10b981;opacity:1}.cloudb[data-backup=pending]::after{background:#f59e0b;opacity:1}.cloudb[data-backup=error]::after{background:#ef4444;opacity:1}
-.quick{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none;flex:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:34px;padding:0 13px;border-radius:999px;background:var(--card);font-size:14px;font-weight:700;color:var(--muted);box-shadow:0 1px 2px rgba(0,0,0,.05);white-space:nowrap;text-align:center}
@@ -317,7 +316,7 @@ function render() {
       <div class="top"><div class="tt"><div class="big">Mind Harvest</div></div>
         <button class="ib cloudb" id="cloudBtn" data-act="cloud" aria-label="Sincronización">☁︎</button><button class="ib" data-act="settings" aria-label="Ajustes">⚙︎</button></div>
       <input class="search" id="q" type="search" placeholder="Buscar en todo" value="${esc(v.q || '')}">
-      <div class="quick"><button data-act="qNote"><span>📝</span>Nota</button><button data-act="photo"><span>📷</span>Foto</button><button data-act="send"><span>🎤</span>Audio</button><button data-act="file"><span>📎</span>Archivo</button></div>
+      <div class="quick"><button data-act="qNote"><span>📝</span>Nota</button><button data-act="photo"><span>📷</span>Foto</button><button data-act="send"><span>🎤</span>Audio</button></div>
       <div id="list"></div>
       <div class="ver">${VERSION}</div></main>`;
     renderList(); window.CloudBackup?.paint();
@@ -483,6 +482,7 @@ function setSub(m, id) {
 }
 function newSub(c, name) { const x = {id:uid(), name}; touch(c); c.subs = [...subsOf(c), x]; save(); return x; }
 function settingsSheet() {
+  pick = {};
   const live = S.msgs.filter(aliveMsg), n = k => live.filter(m => m.kind === k).length; const nTrash = trashItems().length;
   const mb = (S.msgs.reduce((a, m) => a + (m.size || 0), 0) / 1048576).toFixed(1);
   sheet(`<h3>Ajustes</h3>
@@ -492,6 +492,8 @@ function settingsSheet() {
     <div class="card"><b>Papelera</b><p>Se vacía sola a los ${KEEP} días.</p><div class="acts" style="margin-top:0"><button data-act="trash">🗑️ Abrir papelera (${nTrash})</button></div></div>
     <div class="card"><b>Copia local</b><p>${live.length} mensajes · ${n('photo')} fotos · ${n('audio')} audios · ${n('file')} archivos · ${mb} MB</p>
       <div class="acts" style="margin-top:0"><button data-act="export">Exportar</button><button data-act="import">Importar</button></div></div>
+    <div class="card"><b>Empezar de cero</b><p>Borra todos los topics, mensajes, fotos, audios y archivos. Si la sincronización está activa, también se borran en tus otros dispositivos.</p>
+      <div class="acts" style="margin-top:0"><button class="danger" data-act="wipe" id="wipe">🧨 Borrar todo</button></div></div>
     <div class="acts"><button data-act="close">Cerrar</button></div>`);
 }
 function trashItems() {
@@ -692,6 +694,12 @@ const A = {
   cloud: () => { closeSheet(); window.CloudBackup ? CloudBackup.open() : toast('Sincronización no disponible aquí'); },
   theme: b => { cfg.theme = b.dataset.v; saveCfg(); settingsSheet(); },
   export: exportAll, import: () => $('#fImport').click(),
+  wipe: b => {
+    if (!pick.wipe) { pick.wipe = true; b.textContent = '¿Seguro? Toca otra vez: no se puede deshacer'; return; }
+    bury([...S.nodes.filter(n => n.id !== 'inbox').map(n => n.id), ...S.msgs.map(m => m.id)]);
+    S.msgs.forEach(m => { if (m.blob) delBlob(m.blob); });
+    S = {nodes:[{...INBOX}], msgs:[], gone:S.gone}; save(); nav = [{t:'home'}]; render(); toast('Todo borrado: empiezas de cero');
+  },
 };
 document.addEventListener('click', e => {
   if (swallow) { swallow = false; return; }

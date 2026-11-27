@@ -289,10 +289,10 @@ function row(n, ord) {
 function listHTML() {
   const ts = topics(), ord = !!cur().ord;
   let h = row(node('inbox'));
-  h += `<div class="label lrow"><span>Topics</span>${ts.length ? `<button class="lk" data-act="ord">${ord ? 'Listo' : 'Editar'}</button>` : ''}</div>`;
-  if (ord) h += `<div class="info" style="margin:0 2px 8px">Arrastra las fichas para ordenarlas · ✕ las manda a la papelera</div>`;
-  h += ts.length ? `<div class="grid">` + ts.map(n => row(n, ord)).join('') + '</div>' : `<div class="empty">Crea tu primer topic.</div>`;
-  return h + `<div class="addtop"><button class="dash" data-act="new">+ Topic</button></div>`;
+  h += `<div class="label lrow"><span>Topics</span><button class="lk" data-act="ord">${ord ? 'Listo' : 'Editar'}</button></div>`;
+  if (ord && ts.length) h += `<div class="info" style="margin:0 2px 8px">Arrastra las fichas para ordenarlas · ✕ las manda a la papelera</div>`;
+  h += ts.length ? `<div class="grid">` + ts.map(n => row(n, ord)).join('') + '</div>' : `<div class="empty">${ord ? 'Crea tu primer topic.' : 'Toca «Editar» para crear tu primer topic.'}</div>`;
+  return h + (ord ? `<div class="addtop"><button class="dash" data-act="new">+ Topic</button></div>` : '');
 }
 const searchText = m => [m.title, m.name, m.text].filter(Boolean).join(' · ');
 function resultsHTML(q) {
@@ -715,7 +715,7 @@ const A = {
   tKill: b => { killItem(b.dataset.k, b.dataset.v); trashSheet(); },
   tEmpty: b => { if (!pick.confirm) { pick.confirm = true; b.textContent = '¿Seguro? No se puede deshacer'; return; } trashItems().forEach(x => killItem(x.k, x.id)); trashSheet(); toast('Papelera vaciada'); },
   ord: () => { cur().ord = !cur().ord; renderList(); },
-  topicDel: b => { const n = touch(node(b.dataset.v)); n.del = Date.now(); delete n.order; save(); if (!topics().length) cur().ord = false; renderList(); toast('«' + n.name + '» a la papelera'); },
+  topicDel: b => { const n = touch(node(b.dataset.v)); n.del = Date.now(); delete n.order; save(); renderList(); toast('«' + n.name + '» a la papelera'); },
   speed: () => { rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; document.querySelectorAll('audio').forEach(a => a.playbackRate = rate); document.querySelectorAll('.spd').forEach(x => x.textContent = rateTxt()); },
   cloud: () => { closeSheet(); window.CloudBackup ? CloudBackup.open() : toast('Sincronización no disponible aquí'); },
   theme: b => { cfg.theme = b.dataset.v; saveCfg(); settingsSheet(); },

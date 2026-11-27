@@ -2,7 +2,8 @@
 
 App ID: `/vr-mind-harvest` (manifest id, never change it)
 
-Personal notes app: folders → subfolders → chats (text, photos, audio), each folder with a default **Organizar** chat.
+Personal notes app: an **Organizar** inbox plus **topics** (WhatsApp-style chats). Inside a topic, swiping a message left
+puts it in one **subtopic**; subtopics are filters shown as chips above the chat (the message stays in "Todos").
 Installable PWA served by GitHub Pages; data lives on the device (IndexedDB) and syncs to the private repo
 `victorreyesgit/app-backups` under `mind-harvest/` (`backup.json` + `media/`).
 
@@ -13,10 +14,9 @@ Installable PWA served by GitHub Pages; data lives on the device (IndexedDB) and
 - `manifest.json`, icons
 
 ## Features
-- Quick capture on the home screen (note / photo / audio → Organizar)
-- WhatsApp-style chats: live *bold* / _italic_ / ~strike~ / `code` / lists, reply (swipe right), move (swipe left), pin, edit
-- Search across text and audio transcripts, reorder and move folders/chats, 30-day trash, audio at 1× / 1.5× / 2×
-- Transcription (Spanish / English): on-device Whisper (transformers.js, model downloaded once per device) or Groq's free Whisper API
-
-## Licences of what it loads at runtime
-- Whisper models: MIT (OpenAI) · transformers.js: Apache-2.0 · ONNX Runtime Web: MIT
+- Quick capture on the home screen (note / instant photo / audio / file → Organizar)
+- Organizar: swipe left to move a message to a topic
+- Topics: swipe left = subtopic (one per message), swipe right = reply; writing inside a subtopic files the message there
+- Text with live *bold* / _italic_ / ~strike~ / `code` / lists; audio with an editable title and 1× / 1.5× / 2×; files up to 20 MB
+- In-app camera: the shutter sends the photo at once (falls back to the system camera)
+- Search across text, audio titles and file names; reorder topics; 30-day trash; two-way sync between devices

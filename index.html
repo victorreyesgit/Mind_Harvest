@@ -73,15 +73,26 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .rq{display:block;width:100%;text-align:left;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card));border-radius:8px;padding:4px 8px;margin:1px 0 5px;font-size:13px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .replybar{display:flex;align-items:center;gap:8px;padding:8px 10px 0;background:var(--bg)}
 .replybar .rq{flex:1;margin:0;font-size:14px}
-/* transcription */
-.trx{font-size:13.5px;line-height:1.35;color:var(--text);border-top:1px dashed var(--line);margin-top:4px;padding-top:4px;max-width:260px}
-.trb{display:inline-block;margin:0 0 2px 6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-.dlbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));width:min(94%,480px);background:var(--accent);color:var(--on);border-radius:16px;padding:10px 14px;z-index:45;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
-.dlrow{display:flex;align-items:center;gap:8px}.dlrow b{flex:1;font-size:14px}.dlrow small{font-variant-numeric:tabular-nums;font-weight:800}
-.dlp{height:6px;border-radius:99px;background:rgba(255,255,255,.3);margin:8px 0 6px;overflow:hidden}.dlp i{display:block;height:100%;width:0;background:var(--on);border-radius:99px;transition:width .3s}
-.dlhint{font-size:12px;opacity:.85}
 .cloudb{position:relative}.cloudb::after{content:'';position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:0}
 .cloudb[data-backup=ok]::after{background:#10b981;opacity:1}.cloudb[data-backup=pending]::after{background:#f59e0b;opacity:1}.cloudb[data-backup=error]::after{background:#ef4444;opacity:1}
+.quick{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 13px;border-radius:999px;background:var(--card);font-size:14px;font-weight:700;color:var(--muted);box-shadow:0 1px 2px rgba(0,0,0,.05);white-space:nowrap;text-align:center}
+.chip small{font-weight:600;opacity:.7}.chip.on{background:var(--accent);color:var(--on)}.chip.add{color:var(--accent);min-width:40px}
+.stag{display:inline-block;font-size:10.5px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--card));border-radius:999px;padding:1px 7px;margin-right:2px}
+.atitle{display:block;font-weight:800;font-size:14px;margin:1px 0 3px;text-align:left}.atitle.empty{font-weight:600;color:var(--muted);font-size:13px}
+.filec{display:flex;align-items:center;gap:10px;min-width:200px;max-width:260px;padding:8px 10px;border-radius:12px;background:var(--bg);color:inherit;text-decoration:none;margin:1px 0 3px}
+.filec>span:first-child{font-size:26px}.filec b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.filec small{color:var(--muted)}
+.subrow{display:flex;gap:8px;margin-bottom:8px}.subrow input{flex:1;margin:0!important}.subrow button{width:48px;border-radius:12px;border:1px solid var(--line);text-align:center;flex:none}
+.cam{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam.flash::after{content:'';position:absolute;inset:0;background:#fff;opacity:.8}
+.camtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;color:#fff;background:linear-gradient(rgba(0,0,0,.5),transparent)}
+.camtop span{flex:1;text-align:center;font-weight:700;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.camtop .ib{background:rgba(0,0,0,.35);color:#fff}
+.shutter{position:relative;width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box;margin-bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center}
+.shutter:active{transform:scale(.92)}
 .info{font-size:13px;color:var(--muted);margin:-6px 0 12px}
 .lrow{display:flex;align-items:center;justify-content:space-between}
 .lk{font-size:13px;font-weight:700;color:var(--accent);padding:6px 4px}
@@ -138,14 +149,15 @@ audio{display:block;width:240px;max-width:100%;height:40px;margin:2px 0 3px}
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
 <div class="viewer" id="viewer" hidden><img id="vimg" alt="Foto"></div>
 <div class="toast" id="toast" hidden></div>
-<div class="dlbar" id="dlbar" hidden role="status" aria-live="polite"><div class="dlrow"><span>⬇️</span><b id="dlText"></b><small id="dlPct"></small></div><div class="dlp"><i id="dlFill"></i></div><small class="dlhint">No cierres la app. Solo se descarga una vez en este dispositivo.</small></div>
-<input type="file" id="fPhoto" accept="image/*" hidden>
+<div class="cam" id="cam" hidden><video id="camv" playsinline muted autoplay></video><div class="camtop"><button class="ib" data-act="camClose" aria-label="Cerrar cámara">✕</button><span id="camTo"></span><button class="ib" data-act="camFlip" aria-label="Cambiar cámara">🔄</button></div><button class="shutter" data-act="camShot" aria-label="Hacer foto"></button></div>
+<input type="file" id="fPhoto" accept="image/*" capture="environment" hidden>
+<input type="file" id="fFile" hidden>
 <input type="file" id="fAudio" accept="audio/*" hidden>
 <input type="file" id="fImport" accept="application/json" hidden>
 <script src="backup.js"></script>
 <script>
 {
-const VERSION = 'v1.0';
+const VERSION = 'v2.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -156,7 +168,7 @@ const INBOX = {id:'inbox', type:'chat', name:'Organizar', parent:null, icon:'�
 let S = {nodes:[], msgs:[], gone:{}};
 const touch = o => { if (o) o.u = Date.now(); return o; };
 const bury = ids => { S.gone = S.gone || {}; const t = Date.now(); ids.forEach(id => S.gone[id] = t); };
-let cfg = {theme:'auto', repo:'', token:'', groq:'', autoTr:true, engine:'local', model:'base', lang:'es', ready:{}};
+let cfg = {theme:'auto'};
 let nav = [{t:'home'}];
 const urls = {};
 
@@ -200,11 +212,9 @@ function pathOf(id) { const out = []; let n = node(id); while (n) { out.unshift(
 function desc(id) { const out = []; const walk = p => kids(p).forEach(k => { out.push(k); walk(k.id); }); walk(id); return out; }
 function isIn(id, anc) { let n = node(id); while (n) { if (n.parent === anc) return true; n = node(n.parent); } return false; }
 function lastTs(n) { if (n.type === 'chat') { const m = msgsOf(n.id); return m.length ? m[m.length - 1].ts : n.ts; } return Math.max(n.ts, ...desc(n.id).map(lastTs)); }
-function mkNode(type, name, parent, icon, color) {
-  const n = {id:uid(), type, name, parent, icon, color, ts:Date.now(), u:Date.now()};
-  S.nodes.push(n);
-  if (type === 'folder') S.nodes.push({id:uid(), type:'chat', name:'Organizar', parent:n.id, icon:'📥', sys:true, ts:Date.now()});
-  save(); return n;
+function mkNode(name, icon, color) {
+  const n = {id:uid(), type:'chat', name, parent:null, icon, color, subs:[], ts:Date.now(), u:Date.now()};
+  S.nodes.push(n); save(); return n;
 }
 function removeNode(id) {
   const all = [node(id), ...S.nodes.filter(n => isIn(n.id, id))].filter(Boolean); const ids = new Set(all.map(n => n.id));
@@ -222,7 +232,7 @@ function when(ts) {
 const hhmm = ts => new Date(ts).toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'});
 const dur = s => s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '';
 const plain = t => String(t || '').replace(/[*_~`]/g, '');
-function preview(m) { if (!m) return 'Vacío'; if (m.kind === 'photo') return '📷 ' + (plain(m.text) || 'Foto'); if (m.kind === 'audio') return '🎤 Audio ' + dur(m.dur); return plain(m.text); }
+function preview(m) { if (!m) return 'Vacío'; if (m.kind === 'photo') return '📷 ' + (plain(m.text) || 'Foto'); if (m.kind === 'audio') return '🎤 ' + (m.title || 'Audio ' + dur(m.dur)); if (m.kind === 'file') return '📎 ' + (m.name || 'Archivo'); return plain(m.text); }
 const B = '(^|[\\s(\\[])', E = '(?=$|[\\s.,!?;:)\\]])';
 function inline(h) {
   return h.replace(/`([^`\n]+)`/g, '<code>$1</code>')
@@ -262,77 +272,71 @@ async function blobURL(id) {
 const cur = () => nav[nav.length - 1];
 function go(v) { nav.push(v); render(); }
 function back() { if (nav.length > 1) { nav.pop(); render(); } }
-function open(id, hl) { const n = node(id); if (!n) return; go(n.type === 'folder' ? {t:'folder', id} : {t:'chat', id, hl}); }
+function open(id, hl) { const n = node(id); if (!n || !aliveNode(id)) return; go({t:'chat', id, hl, sub:null}); }
 
 /* ---------- rendering ---------- */
+const topics = () => sortSibs(S.nodes.filter(n => n.type === 'chat' && !n.sys && !n.del));
+const subsOf = c => (c && c.subs) || [];
+const subName = (c, id) => (subsOf(c).find(x => x.id === id) || {}).name || '';
 function row(n, ord) {
-  const sub = n.type === 'chat' ? `<small>${esc(preview(msgsOf(n.id).at(-1)))}</small>` : '';
-  const inner = `<span class="ico">${esc(n.icon || (n.type === 'folder' ? '📁' : '💬'))}</span><span class="rt"><b>${esc(n.name)}</b>${sub}</span>`;
+  const inner = `<span class="ico">${esc(n.icon || '💬')}</span><span class="rt"><b>${esc(n.name)}</b><small>${esc(preview(msgsOf(n.id).at(-1)))}</small></span>`;
   const st = `style="--c:${esc(n.color || COLORS[0])}"`;
   if (ord && !n.sys) return `<div class="row ord" ${st}>${inner}<span class="ordb"><button data-act="up" data-v="${esc(n.id)}" aria-label="Antes">‹</button><button data-act="dn" data-v="${esc(n.id)}" aria-label="Después">›</button></span></div>`;
   return `<button class="row${n.sys ? ' inbox' : ''}" data-open="${esc(n.id)}" ${st}>${inner}</button>`;
 }
-function listHTML(parent) {
-  const k = kids(parent);
-  const inbox = parent === null ? INBOX_NODE() : k.find(x => x.sys);
-  const folders = sortSibs(k.filter(x => x.type === 'folder'));
-  const chats = sortSibs(k.filter(x => x.type === 'chat' && !x.sys));
-  const ord = !!cur().ord, rw = n => row(n, ord);
-  const lab = (t, l) => `<div class="label lrow"><span>${t}</span>${l.length > 1 ? `<button class="lk" data-act="ord">${ord ? 'Listo' : 'Ordenar'}</button>` : ''}</div>`;
-  let h = inbox ? row(inbox) : '';
-  if (folders.length) h += lab('Folders', folders) + `<div class="grid">` + folders.map(rw).join('') + '</div>';
-  if (chats.length) h += lab('Chats', chats) + `<div class="grid">` + chats.map(rw).join('') + '</div>';
-  if (!folders.length && !chats.length) h += `<div class="empty">${parent === null ? 'Crea tu primer folder.' : 'Aún no hay nada aquí.'}</div>`;
-  h += parent === null
-    ? `<div class="addtop"><button class="dash" data-act="new" data-type="folder">+ Folder</button></div>`
-    : `<div class="addtop"><button class="dash" data-act="new" data-type="folder">+ Subfolder</button><button class="dash" data-act="new" data-type="chat">+ Chat</button></div>`;
-  return h;
+function listHTML() {
+  const ts = topics(), ord = !!cur().ord;
+  let h = row(node('inbox'));
+  h += `<div class="label lrow"><span>Topics</span>${ts.length > 1 ? `<button class="lk" data-act="ord">${ord ? 'Listo' : 'Ordenar'}</button>` : ''}</div>`;
+  h += ts.length ? `<div class="grid">` + ts.map(n => row(n, ord)).join('') + '</div>' : `<div class="empty">Crea tu primer topic.</div>`;
+  return h + `<div class="addtop"><button class="dash" data-act="new">+ Topic</button></div>`;
 }
-const INBOX_NODE = () => node('inbox');
-function resultsHTML(q, scope) {
+const searchText = m => [m.title, m.name, m.text].filter(Boolean).join(' · ');
+function resultsHTML(q) {
   q = q.trim().toLowerCase(); if (!q) return null;
-  const inScope = id => scope === null || isIn(id, scope);
-  const ns = S.nodes.filter(n => !n.sys && aliveNode(n.id) && inScope(n.id) && n.name.toLowerCase().includes(q));
-  const txt = m => [m.text, m.tr].filter(Boolean).join(' · ');
-  const ms = S.msgs.filter(m => aliveMsg(m) && txt(m).toLowerCase().includes(q) && (m.chat === 'inbox' ? scope === null : inScope(m.chat))).sort((a, b) => b.ts - a.ts).slice(0, 100);
+  const ns = topics().filter(n => n.name.toLowerCase().includes(q));
+  const ms = S.msgs.filter(m => aliveMsg(m) && searchText(m).toLowerCase().includes(q)).sort((a, b) => b.ts - a.ts).slice(0, 100);
   if (!ns.length && !ms.length) return `<div class="empty">Sin resultados.</div>`;
-  return (ns.length ? `<div class="label">Folders y chats</div><div class="grid">` + ns.map(row).join('') + '</div>' : '')
-    + (ms.length ? `<div class="label">Mensajes (${ms.length})</div>` + ms.map(m => `<button class="hit" data-hit="${esc(m.id)}"><small>${esc(pathOf(m.chat).join(' › '))} · ${when(m.ts)}</small>${m.tr && txt(m).toLowerCase().indexOf(q) >= (m.text || '').length ? '🎤 ' : ''}${snippet(txt(m), q)}</button>`).join('') : '');
+  const where = m => { const c = node(m.chat), sn = subName(c, m.sub); return (c ? c.name : '') + (sn ? ' › ' + sn : ''); };
+  const ico = m => m.kind === 'audio' ? '🎤 ' : m.kind === 'file' ? '📎 ' : m.kind === 'photo' ? '📷 ' : '';
+  return (ns.length ? `<div class="label">Topics</div><div class="grid">` + ns.map(n => row(n)).join('') + '</div>' : '')
+    + (ms.length ? `<div class="label">Mensajes (${ms.length})</div>` + ms.map(m => `<button class="hit" data-hit="${esc(m.id)}"><small>${esc(where(m))} · ${when(m.ts)}</small>${ico(m)}${snippet(searchText(m), q)}</button>`).join('') : '');
 }
-function renderList(parent) {
-  const v = cur(); const q = v.q || '';
-  const r = resultsHTML(q, parent);
-  $('#list').innerHTML = r ?? listHTML(parent);
+function renderList() { const r = resultsHTML(cur().q || ''); $('#list').innerHTML = r ?? listHTML(); }
+function chipsHTML(c, v) {
+  if (c.sys) return '';
+  const all = subsOf(c), cnt = id => S.msgs.filter(m => m.chat === c.id && !m.del && m.sub === id).length;
+  return `<div class="chips" id="chips"><button class="chip${v.sub ? '' : ' on'}" data-act="subF" data-v="">Todos</button>`
+    + all.map(x => `<button class="chip${v.sub === x.id ? ' on' : ''}" data-act="subF" data-v="${esc(x.id)}">${esc(x.name)} <small>${cnt(x.id)}</small></button>`).join('')
+    + `<button class="chip add" data-act="subNew" aria-label="Nuevo subtopic">＋</button></div>`;
 }
 function render() {
   closeSheet(); const v = cur(); const app = $('#app');
-  if (v.t === 'home' || v.t === 'folder') {
-    const n = v.t === 'folder' ? node(v.id) : null;
-    if (v.t === 'folder' && (!n || !aliveNode(n.id))) { nav = [{t:'home'}]; return render(); }
+  if (v.t === 'home') {
     app.innerHTML = `<main>
-      <div class="top">${n ? `<button class="ib" data-act="back" aria-label="Atrás">‹</button>` : ''}
-        <div class="tt"><div class="big">${n ? esc(n.icon) + ' ' + esc(n.name) : 'Mind Harvest'}</div>${n && n.parent ? `<div class="sub">${esc(pathOf(n.parent).join(' › '))}</div>` : ''}</div>
-        ${n ? `<button class="ib" data-act="edit" aria-label="Editar folder">⋯</button>` : `<button class="ib cloudb" id="cloudBtn" data-act="cloud" aria-label="Sincronización">☁︎</button><button class="ib" data-act="settings" aria-label="Ajustes">⚙︎</button>`}</div>
-      <input class="search" id="q" type="search" placeholder="${n ? 'Buscar en ' + esc(n.name) : 'Buscar en todo'}" value="${esc(v.q || '')}">
-      ${n ? '' : `<div class="quick"><button data-act="qNote"><span>📝</span>Nota</button><button data-act="photo"><span>📷</span>Foto</button><button data-act="send"><span>🎤</span>Audio</button></div>`}
+      <div class="top"><div class="tt"><div class="big">Mind Harvest</div></div>
+        <button class="ib cloudb" id="cloudBtn" data-act="cloud" aria-label="Sincronización">☁︎</button><button class="ib" data-act="settings" aria-label="Ajustes">⚙︎</button></div>
+      <input class="search" id="q" type="search" placeholder="Buscar en todo" value="${esc(v.q || '')}">
+      <div class="quick"><button data-act="qNote"><span>📝</span>Nota</button><button data-act="photo"><span>📷</span>Foto</button><button data-act="send"><span>🎤</span>Audio</button><button data-act="file"><span>📎</span>Archivo</button></div>
       <div id="list"></div>
-      ${n ? '' : `<div class="ver">${VERSION}</div>`}</main>`;
-    renderList(n ? n.id : null);
-    window.CloudBackup?.paint();
-    $('#q').addEventListener('input', e => { v.q = e.target.value; renderList(n ? n.id : null); });
+      <div class="ver">${VERSION}</div></main>`;
+    renderList(); window.CloudBackup?.paint();
+    $('#q').addEventListener('input', e => { v.q = e.target.value; renderList(); });
     return;
   }
-  const c = node(v.id); if (!c) { back(); return; }
+  const c = node(v.id); if (!c || !aliveNode(c.id)) { nav = [{t:'home'}]; return render(); }
+  if (v.sub && !subsOf(c).some(x => x.id === v.sub)) v.sub = null;
   const pins = msgsOf(c.id).filter(m => m.pin);
   app.innerHTML = `<div class="chatv">
     <div class="ch"><button class="ib" data-act="back" aria-label="Atrás">‹</button><span class="ico" style="--c:${esc(c.color || COLORS[0])}">${esc(c.icon || '💬')}</span>
-      <div class="ct"><b>${esc(c.name)}</b><small>${esc(pathOf(c.parent).join(' › ') || 'Inicio')}</small></div>
-      ${c.sys ? '' : `<button class="ib" data-act="edit" aria-label="Editar chat">⋯</button>`}</div>
+      <div class="ct"><b>${esc(c.name)}</b><small>${c.sys ? 'Desliza a la izquierda para mover a un topic' : v.sub ? 'Subtopic: ' + esc(subName(c, v.sub)) : 'Topic'}</small></div>
+      ${c.sys ? '' : `<button class="ib" data-act="edit" aria-label="Editar topic">⋯</button>`}</div>
+    ${chipsHTML(c, v)}
     ${pins.length ? `<button class="pinbar" data-act="pins">📌 <span>${esc(preview(pins[pins.length - 1]))}</span><small class="sub">${pins.length}</small></button>` : ''}
     <div class="msgs" id="msgs">${msgsHTML(c.id)}</div>
     <div class="replybar" id="replybar" hidden><span class="rq" id="rqText"></span><button class="ib" data-act="replyCancel" aria-label="Cancelar respuesta">✕</button></div>
-    <div class="composer" id="composer"><button class="ib" data-act="photo" aria-label="Añadir foto">📷</button>
-      <div class="ed" id="tx" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Mensaje" enterkeyhint="enter"></div>
+    <div class="composer" id="composer"><button class="ib" data-act="file" aria-label="Adjuntar archivo">📎</button><button class="ib" data-act="photo" aria-label="Hacer foto">📷</button>
+      <div class="ed" id="tx" contenteditable="true" role="textbox" aria-multiline="true" data-ph="${v.sub ? 'Mensaje en ' + esc(subName(c, v.sub)) : 'Mensaje'}" enterkeyhint="enter"></div>
       <button class="send" id="sendBtn" data-act="send" aria-label="Grabar audio">🎤</button></div>
     <div class="recbar" id="recbar" hidden><span class="dot"></span><b id="rtime">0:00</b>
       <button class="ib" data-act="recCancel" aria-label="Cancelar">✕</button><button class="send" data-act="recSend" aria-label="Enviar audio">➤</button></div></div>`;
@@ -346,24 +350,32 @@ function render() {
   setReply(null);
   bindSwipe($('#msgs'));
 }
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 function msgsHTML(chat) {
-  const ms = msgsOf(chat); if (!ms.length) return `<div class="empty" style="text-align:center;margin-top:30px">Escribe, graba un audio o añade una foto.</div>`;
+  const v = cur(), c = node(chat);
+  const ms = msgsOf(chat).filter(m => !v.sub || m.sub === v.sub);
+  if (!ms.length) return `<div class="empty" style="text-align:center;margin-top:30px">${v.sub ? 'Aún no hay mensajes en este subtopic.<br>Desliza un mensaje a la izquierda en «Todos» para añadirlo.' : 'Escribe, graba un audio, haz una foto o adjunta un archivo.'}</div>`;
   let day = '', h = '';
   for (const m of ms) {
     const d = new Date(m.ts).toDateString();
     if (d !== day) { day = d; h += `<div class="day">${new Date(m.ts).toLocaleDateString('es', {weekday:'short', day:'numeric', month:'short', year:'numeric'})}</div>`; }
+    const sn = !v.sub && subName(c, m.sub);
     h += `<div class="mw"><div class="msg${m.pin ? ' pin' : ''}" id="m-${esc(m.id)}" data-m="${esc(m.id)}">` + (m.reply ? quoteHTML(m.reply) : '')
       + (m.kind === 'photo' ? `<img class="ph" data-img="${esc(m.blob)}" alt="Foto">` : '')
-      + (m.kind === 'audio' ? `<audio controls preload="metadata" data-aud="${esc(m.blob)}"></audio><button class="spd" data-act="speed" aria-label="Velocidad">${rateTxt()}</button>${m.tr ? '' : `<button class="trb${busy.has(m.id) ? ' busy' : ''}" data-act="tr" data-v="${esc(m.id)}">${busy.has(m.id) ? esc(trStatus) : '📝 Transcribir'}</button>`}` + (m.tr ? `<div class="trx">${esc(m.tr)}</div>` : '') : '')
+      + (m.kind === 'audio' ? `<button class="atitle${m.title ? '' : ' empty'}" data-act="aTitle" data-v="${esc(m.id)}">${m.title ? esc(m.title) : '＋ Añadir título'}</button><audio controls preload="metadata" data-aud="${esc(m.blob)}"></audio><button class="spd" data-act="speed" aria-label="Velocidad">${rateTxt()}</button>` : '')
+      + (m.kind === 'file' ? `<a class="filec" data-file="${esc(m.blob)}" data-name="${esc(m.name || 'archivo')}" href="#" target="_blank" rel="noopener"><span>📄</span><span class="rt"><b>${esc(m.name || 'archivo')}</b><small>${kb(m.size || 0)}</small></span></a>` : '')
       + (m.text ? `<div class="tx">${fmt(m.text)}</div>` : '')
-      + `<div class="meta">${m.pin ? '📌 ' : ''}${m.movedAt ? 'movido · ' : ''}${m.edited ? 'editado · ' : ''}${m.kind === 'audio' && m.dur ? dur(m.dur) + ' · ' : ''}${hhmm(m.ts)}</div></div></div>`;
+      + `<div class="meta">${sn ? `<span class="stag">${esc(sn)}</span> ` : ''}${m.pin ? '📌 ' : ''}${m.movedAt ? 'movido · ' : ''}${m.edited ? 'editado · ' : ''}${m.kind === 'audio' && m.dur ? dur(m.dur) + ' · ' : ''}${hhmm(m.ts)}</div></div></div>`;
   }
   return h;
 }
 let rate = 1; const rateTxt = () => String(rate).replace('.', ',') + '×';
 document.addEventListener('play', e => { if (e.target.tagName !== 'AUDIO') return; e.target.playbackRate = rate; document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); }); }, true);
 async function hydrate() {
-  for (const el of document.querySelectorAll('[data-img],[data-aud]')) { const u = await blobURL(el.dataset.img || el.dataset.aud); if (u) el.src = u; }
+  for (const el of document.querySelectorAll('[data-img],[data-aud],[data-file]')) {
+    const u = await blobURL(el.dataset.img || el.dataset.aud || el.dataset.file); if (!u) continue;
+    if (el.dataset.file) { el.href = u; el.download = el.dataset.name; } else el.src = u;
+  }
 }
 function syncSend() { const b = $('#sendBtn'); const has = $('#tx').textContent.trim().length > 0; b.textContent = has ? '➤' : '🎤'; b.setAttribute('aria-label', has ? 'Enviar' : 'Grabar audio'); }
 function refreshChat(keepBottom = true) { const box = $('#msgs'); if (!box) return; box.innerHTML = msgsHTML(cur().id); hydrate(); if (keepBottom) box.scrollTop = box.scrollHeight; }
@@ -378,17 +390,16 @@ function setReply(id) {
 function quoteHTML(id) { const o = S.msgs.find(x => x.id === id); return `<button class="rq" data-jump="${esc(id)}">${o && !o.del ? esc(preview(o)) : 'Mensaje eliminado'}</button>`; }
 function addMsg(m) {
   const chat = target(); const msg = {id:uid(), chat, ts:Date.now(), u:Date.now(), ...m};
-  if (chat !== 'inbox' || cur().t === 'chat') { if (replyTo) msg.reply = replyTo; }
+  if (cur().t === 'chat') { if (replyTo) msg.reply = replyTo; if (cur().sub) msg.sub = cur().sub; }
   S.msgs.push(msg); save();
-  if (cur().t === 'chat') { setReply(null); refreshChat(); } else { renderList(cur().t === 'folder' ? cur().id : null); toast('Guardado en Organizar'); }
+  if (cur().t === 'chat') { setReply(null); refreshChat(); } else { renderList(); toast('Guardado en Organizar'); }
 }
 function sendText() { const tx = $('#tx'); const t = tx.textContent.trim(); if (!t) return; addMsg({kind:'text', text:t}); setText(tx, '', 0); tx.focus(); }
-async function addMedia(kind, blob, seconds) {
+async function addMedia(kind, blob, seconds, extra = {}) {
   const id = uid(); await put('blobs', id, blob);
   const tx = $('#tx'); const cap = tx ? tx.textContent.trim() : '';
   if (cap && kind === 'photo') setText(tx, '', null);
-  addMsg({kind, blob:id, mime:blob.type, size:blob.size, dur:seconds || null, text:kind === 'photo' ? cap : ''});
-  if (kind === 'audio' && cfg.autoTr && (cfg.engine === 'local' || cfg.groq)) { const m = S.msgs.find(x => x.blob === id); if (m) transcribe(m.id, true); }
+  addMsg({kind, blob:id, mime:blob.type, size:blob.size, dur:seconds || null, text:kind === 'photo' ? cap : '', ...extra});
 }
 async function shrink(file) {
   try {
@@ -431,57 +442,61 @@ function showRec(on) {
 function sheet(h) { $('#panel').innerHTML = h; $('#sheet').hidden = false; }
 function closeSheet() { $('#sheet').hidden = true; if (rec && !$('#recbar')) stopRec(true); }
 let pick = {};
-function nodeSheet(type, n) {
-  pick = {type, id:n?.id, icon:n?.icon || (type === 'folder' ? '📁' : '💬'), color:n?.color || COLORS[0], confirm:false};
-  const word = type === 'folder' ? (cur().t === 'home' && !n ? 'folder' : (n && n.parent === null ? 'folder' : 'subfolder')) : 'chat';
-  sheet(`<h3>${n ? 'Editar ' + word : 'Nuevo ' + word}</h3>
-    <input id="nName" placeholder="Nombre" value="${esc(n?.name || '')}" maxlength="60">
+function nodeSheet(n) {
+  pick = {id:n?.id, icon:n?.icon || '💬', color:n?.color || COLORS[0], confirm:false};
+  sheet(`<h3>${n ? 'Editar topic' : 'Nuevo topic'}</h3>
+    <input id="nName" placeholder="Nombre del topic" value="${esc(n?.name || '')}" maxlength="60">
     <div class="sub" style="margin-bottom:6px">Icono</div><div class="icons" id="nIcons">${ICONS.map(i => `<button data-act="pickIcon" data-v="${i}" class="${i === pick.icon ? 'on' : ''}">${i}</button>`).join('')}</div>
     <div class="sub" style="margin-bottom:6px">Color</div><div class="icons" id="nColors">${COLORS.map(c => `<button data-act="pickColor" data-v="${c}" class="sw${c === pick.color ? ' on' : ''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>
+    ${n && subsOf(n).length ? `<div class="sub" style="margin-bottom:6px">Subtopics</div>${subsOf(n).map(x => `<div class="subrow"><input data-sub="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nombre del subtopic"><button data-act="subDel" data-v="${esc(x.id)}" aria-label="Borrar subtopic">🗑️</button></div>`).join('')}<div class="info" style="margin:4px 0 10px">Borrar un subtopic no borra sus mensajes: siguen en «Todos».</div>` : ''}
     <div class="acts"><button data-act="close">Cancelar</button><button class="primary" data-act="saveNode">Guardar</button></div>
-    ${n ? `<div class="acts"><button data-act="nMove">↪️ Mover a…</button><button class="danger" data-act="delNode" id="delNode">🗑️ A la papelera</button></div>` : ''}`);
+    ${n ? `<div class="acts"><button class="danger" data-act="delNode" id="delNode">🗑️ Topic a la papelera</button></div>` : ''}`);
   setTimeout(() => { const i = $('#nName'); if (i && !n) i.focus(); }, 50);
 }
 function msgSheet(m) {
   pick = {mid:m.id, confirm:false};
-  const full = ts => new Date(ts).toLocaleString('es', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
-  const info = `Creado el ${full(m.ts)}` + (m.movedAt ? `<br>Movido el ${full(m.movedAt)} desde ${esc(m.movedFrom || '')}` : '');
+  const c = node(m.chat), full = ts => new Date(ts).toLocaleString('es', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  const info = `Creado el ${full(m.ts)}` + (m.movedAt ? `<br>Movido el ${full(m.movedAt)} desde ${esc(m.movedFrom || '')}` : '') + (m.kind === 'file' ? `<br>${esc(m.name || '')} · ${kb(m.size || 0)}` : '');
   sheet(`<h3>Mensaje</h3><div class="info">${info}</div><div class="list">
     <button data-act="mReply">↩️ Responder</button>
-    ${m.tr && !m.text ? `<button data-act="mCopy">📋 Copiar transcripción</button>` : ''}${m.kind === 'audio' ? `<button data-act="trLang" data-v="es">🔁 Transcribir en español</button><button data-act="trLang" data-v="en">🔁 Transcribe in English</button>` : ''}
+    ${m.kind === 'audio' ? `<button data-act="aTitle" data-v="${esc(m.id)}">🏷️ ${m.title ? 'Cambiar título' : 'Añadir título'}</button>` : ''}
     ${m.text ? `<button data-act="mCopy">📋 Copiar texto</button><button data-act="mEdit">✏️ Editar</button>` : ''}
+    ${c && !c.sys ? `<button data-act="mSub">🔖 Subtopic${m.sub ? ': ' + esc(subName(c, m.sub)) : ''}</button>` : ''}
     <button data-act="mPin">📌 ${m.pin ? 'Quitar fijado' : 'Fijar'}</button>
-    <button data-act="mMove">↪️ Mover a otro chat</button>
+    <button data-act="mMove">↪️ Mover a otro topic</button>
     <button data-act="mDel" id="mDel">🗑️ A la papelera</button></div>
     <div class="acts"><button data-act="close">Cerrar</button></div>`);
 }
+function subSheet() {
+  const m = S.msgs.find(x => x.id === pick.mid), c = node(m.chat);
+  sheet(`<h3>Poner en subtopic</h3><div class="list">
+    ${subsOf(c).map(x => `<button data-act="subSet" data-v="${esc(x.id)}" class="${m.sub === x.id ? 'primary' : ''}">🔖 ${esc(x.name)}</button>`).join('')}
+    ${m.sub ? `<button data-act="subSet" data-v="">✕ Sin subtopic</button>` : ''}</div>
+    <div class="subrow"><input id="subName" placeholder="Nuevo subtopic…" maxlength="40"><button class="primary" data-act="subCreate" aria-label="Crear y asignar">＋</button></div>
+    <div class="acts"><button data-act="close">Cancelar</button></div>`);
+  if (!subsOf(c).length) setTimeout(() => $('#subName')?.focus(), 50);
+}
+function setSub(m, id) {
+  const c = node(m.chat); touch(m); if (id) m.sub = id; else delete m.sub; save(); closeSheet();
+  const keep = $('#msgs')?.scrollTop; render(); const box = $('#msgs'); if (box && keep != null) box.scrollTop = keep;
+  toast(id ? '🔖 ' + subName(c, id) : 'Sin subtopic');
+}
+function newSub(c, name) { const x = {id:uid(), name}; touch(c); c.subs = [...subsOf(c), x]; save(); return x; }
 function settingsSheet() {
-  const live = S.msgs.filter(aliveMsg), photos = live.filter(m => m.kind === 'photo'), auds = live.filter(m => m.kind === 'audio'); const nTrash = trashItems().length;
+  const live = S.msgs.filter(aliveMsg), n = k => live.filter(m => m.kind === k).length; const nTrash = trashItems().length;
   const mb = (S.msgs.reduce((a, m) => a + (m.size || 0), 0) / 1048576).toFixed(1);
   sheet(`<h3>Ajustes</h3>
-    <div class="card"><b>Sincronización (GitHub)</b><p>Tus notas, fotos y audios se guardan en <code>app-backups/mind-harvest/</code> y se juntan entre tus dispositivos: al abrir la app, al volver a ella y unos segundos después de cada cambio.</p>
+    <div class="card"><b>Sincronización (GitHub)</b><p>Tus notas, fotos, audios y archivos se guardan en <code>app-backups/mind-harvest/</code> y se juntan entre tus dispositivos: al abrir la app, al volver a ella y unos segundos después de cada cambio.</p>
       <div class="acts" style="margin-top:0"><button class="primary" data-act="cloud">☁️ Configurar / sincronizar</button></div></div>
-    <div class="card"><b>Transcripción de audios</b>
-      <p>Motor</p><div class="seg" style="margin-bottom:10px"><button data-act="trEngine" data-v="local" class="${cfg.engine==='local' ? 'on' : ''}">📱 En el móvil</button><button data-act="trEngine" data-v="groq" class="${cfg.engine==='groq' ? 'on' : ''}">☁️ Groq (mejor)</button></div>
-      ${cfg.engine === 'local' ? `<p>Gratis y privado: el audio no sale del dispositivo. El modelo se descarga una vez y queda guardado. Más lento que Groq.</p>
-      <p>Modelo</p><div class="seg" style="margin-bottom:10px"><button data-act="trModel" data-v="base" class="${cfg.model==='base' ? 'on' : ''}">Base · ligero</button><button data-act="trModel" data-v="small" class="${cfg.model==='small' ? 'on' : ''}">Small · mejor</button></div>
-      <div class="acts" style="margin:0 0 6px"><button data-act="trPreload">⬇️ Descargar modelo ahora</button></div><p id="trState" style="margin-bottom:10px">${cfg.ready?.[cfg.model] ? 'Modelo ' + MNAME[cfg.model] + ' guardado en este dispositivo ✓' : 'Aún no descargado (' + SIZE[cfg.model] + ')'}</p>` :
-      `<p>Whisper large-v3-turbo, gratis con límites. Crea una clave (sin tarjeta) en <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>. El audio se envía a Groq.</p>
-      <input id="cGroq" type="password" placeholder="Clave de Groq (gsk_…)" value="${esc(cfg.groq)}" autocomplete="off">
-      <div class="acts" style="margin:0 0 10px"><button data-act="saveGroq">Guardar clave</button></div>`}
-      <p>Idioma por defecto</p><div class="seg" style="margin-bottom:10px"><button data-act="trDefLang" data-v="es" class="${cfg.lang==='es' ? 'on' : ''}">Español</button><button data-act="trDefLang" data-v="en" class="${cfg.lang==='en' ? 'on' : ''}">English</button></div>
-      <p><b style="display:inline;color:var(--text)">Transcripción automática</b> · transcribe cada audio nuevo para poder buscar en lo que dices.</p>
-      <div class="seg" style="margin-bottom:10px"><button data-act="autoTr" data-v="1" class="${cfg.autoTr ? 'on' : ''}">Activada</button><button data-act="autoTr" data-v="0" class="${cfg.autoTr ? '' : 'on'}">Desactivada</button></div>
-      ${pendingAudios().length ? `<div class="acts" style="margin:0"><button data-act="trAll">📝 Transcribir audios pendientes (${pendingAudios().length})</button></div>` : '<p style="margin:0">Todos los audios están transcritos ✓</p>'}</div>
     <div class="card"><b>Tema</b><div class="seg">${[['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([k, l]) => `<button data-act="theme" data-v="${k}" class="${cfg.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="card"><b>Papelera</b><p>Se vacía sola a los ${KEEP} días.</p><div class="acts" style="margin-top:0"><button data-act="trash">🗑️ Abrir papelera (${nTrash})</button></div></div>
-    <div class="card"><b>Copia local</b><p>${live.length} mensajes · ${photos.length} fotos · ${auds.length} audios · ${mb} MB</p>
+    <div class="card"><b>Copia local</b><p>${live.length} mensajes · ${n('photo')} fotos · ${n('audio')} audios · ${n('file')} archivos · ${mb} MB</p>
       <div class="acts" style="margin-top:0"><button data-act="export">Exportar</button><button data-act="import">Importar</button></div></div>
     <div class="acts"><button data-act="close">Cerrar</button></div>`);
 }
 function trashItems() {
-  const ns = S.nodes.filter(n => n.del && (n.parent === null || aliveNode(n.parent))).map(n => ({k:'n', id:n.id, del:n.del, icon:n.icon || '📁', name:n.name, where:pathOf(n.parent).join(' › ') || 'Inicio'}));
-  const ms = S.msgs.filter(m => m.del && aliveNode(m.chat)).map(m => ({k:'m', id:m.id, del:m.del, icon:'💬', name:preview(m), where:pathOf(m.chat).join(' › ')}));
+  const ns = S.nodes.filter(n => n.del).map(n => ({k:'n', id:n.id, del:n.del, icon:n.icon || '💬', name:n.name, where:'Topic'}));
+  const ms = S.msgs.filter(m => m.del && aliveNode(m.chat)).map(m => ({k:'m', id:m.id, del:m.del, icon:'💬', name:preview(m), where:node(m.chat).name}));
   return [...ns, ...ms].sort((a, b) => b.del - a.del);
 }
 function trashSheet() {
@@ -495,20 +510,17 @@ function killItem(k, id) {
   if (k === 'n') removeNode(id);
   else { const m = S.msgs.find(x => x.id === id); if (m?.blob) delBlob(m.blob); bury([id]); S.msgs = S.msgs.filter(x => x.id !== id); save(); }
 }
-function nodeMoveSheet() {
-  const n = node(pick.id);
-  const ok = f => f.type === 'folder' && aliveNode(f.id) && f.id !== n.id && !isIn(f.id, n.id) && f.id !== n.parent;
-  const fs = S.nodes.filter(ok).sort((a, b) => pathOf(a.id).join('/').localeCompare(pathOf(b.id).join('/'), 'es'));
-  sheet(`<h3>Mover «${esc(n.name)}» a…</h3><div class="list">
-    ${n.type === 'folder' && n.parent !== null ? `<button data-act="nMoveTo" data-v="">🏠 Inicio</button>` : ''}
-    ${fs.map(f => `<button data-act="nMoveTo" data-v="${esc(f.id)}">${esc(f.icon || '📁')} ${esc(f.name)}<small>${esc(pathOf(f.parent).join(' › ') || 'Inicio')}</small></button>`).join('') || '<div class="empty">No hay otros folders.</div>'}</div>
-    <div class="acts"><button data-act="close">Cancelar</button></div>`);
-}
 function moveSheet() {
   const m = S.msgs.find(x => x.id === pick.mid);
-  const chats = S.nodes.filter(n => n.type === 'chat' && n.id !== m.chat && aliveNode(n.id)).sort((a, b) => pathOf(a.id).join('/').localeCompare(pathOf(b.id).join('/'), 'es'));
-  sheet(`<h3>Mover a…</h3><div class="list">${chats.map(c => `<button data-act="mMoveTo" data-v="${esc(c.id)}">${esc(c.icon || '💬')} ${esc(c.name)}<small>${esc(pathOf(c.parent).join(' › ') || 'Inicio')}</small></button>`).join('')}</div>
+  const list = [node('inbox'), ...topics()].filter(c => c && c.id !== m.chat);
+  sheet(`<h3>Mover a…</h3><div class="list">${list.map(c => `<button data-act="mMoveTo" data-v="${esc(c.id)}">${esc(c.icon || '💬')} ${esc(c.name)}</button>`).join('') || '<div class="empty">Crea primero un topic.</div>'}</div>
+    <div class="list"><button data-act="mMoveNew">＋ Nuevo topic</button></div>
     <div class="acts"><button data-act="close">Cancelar</button></div>`);
+}
+function moveTo(m, id) {
+  const from = node(m.chat); touch(m); m.movedFrom = from ? from.name : ''; m.movedAt = Date.now(); m.chat = id; delete m.sub; save();
+  const keep = $('#msgs')?.scrollTop; render(); const box = $('#msgs'); if (box && keep != null) box.scrollTop = keep;
+  toast('Movido a ' + node(id).name);
 }
 
 /* ---------- backup ---------- */
@@ -525,118 +537,6 @@ async function importAll(file) {
     for (const [k, u] of Object.entries(d.blobs || {})) await put('blobs', k, await (await fetch(u)).blob());
     S = d.state; ensureInbox(); save(); nav = [{t:'home'}]; render(); toast('Copia importada');
   } catch (e) { toast('Archivo no válido'); }
-}
-
-/* ---------- transcription: local Whisper (transformers.js, in a worker) or Groq ---------- */
-const busy = new Set(); let trStatus = 'Transcribiendo…';
-const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
-const MODELS = {base:'onnx-community/whisper-base', small:'onnx-community/whisper-small'};
-const LANG = {es:'spanish', en:'english'};
-const SIZE = {base:'unos 80–100 MB', small:'unos 250–300 MB'}, MNAME = {base:'Base', small:'Small'};
-let dlActive = false;
-function showDl(loaded, total) {
-  const first = !cfg.ready?.[cfg.model];
-  $('#dlbar').hidden = false; dlActive = true;
-  $('#dlText').textContent = `${first ? 'Descargando' : 'Cargando'} modelo de transcripción (${MNAME[cfg.model]})`;
-  const pct = total ? Math.round(loaded / total * 100) : 0;
-  $('#dlPct').textContent = total ? `${pct}% · ${(loaded / 1048576).toFixed(0)}/${(total / 1048576).toFixed(0)} MB` : '';
-  $('#dlFill').style.width = pct + '%';
-  document.querySelector('.dlhint').hidden = !first;
-}
-function hideDl(ok) {
-  if (!dlActive) return; dlActive = false; $('#dlbar').hidden = true;
-  if (ok && !cfg.ready?.[cfg.model]) { cfg.ready = {...cfg.ready, [cfg.model]:true}; saveCfg(); toast(`Modelo ${MNAME[cfg.model]} descargado ✓`); }
-}
-const EXT = {'audio/mp4':'m4a', 'audio/x-m4a':'m4a', 'audio/aac':'m4a', 'audio/mpeg':'mp3', 'audio/ogg':'ogg', 'audio/wav':'wav', 'audio/x-wav':'wav', 'audio/flac':'flac', 'audio/webm':'webm'};
-const WORKER_SRC = `let T = null, pipe = null, curModel = null; const files = {};
-self.onmessage = async e => {
-  const {type, model, audio, lang, id} = e.data;
-  try {
-    if (!T) { T = await import('${TJS}'); T.env.allowLocalModels = false; }
-    if (!pipe || curModel !== model) {
-      pipe = await T.pipeline('automatic-speech-recognition', model, {device:'wasm', dtype:'q8', progress_callback: p => {
-        if (p.status === 'progress' && p.total) { files[p.file] = [p.loaded, p.total]; let l = 0, t = 0; for (const k in files) { l += files[k][0]; t += files[k][1]; } self.postMessage({type:'progress', loaded:l, total:t}); }
-      }});
-      curModel = model;
-    }
-    if (type === 'load') return self.postMessage({type:'ready', id});
-    self.postMessage({type:'working', id});
-    const out = await pipe(audio, {language:lang, task:'transcribe', chunk_length_s:30, stride_length_s:5});
-    self.postMessage({type:'done', id, text:(out.text || '').trim()});
-  } catch (err) { self.postMessage({type:'error', id, msg:String(err && err.message || err)}); }
-};`;
-let worker = null; const jobs = new Map();
-function getWorker() {
-  if (worker) return worker;
-  worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], {type:'text/javascript'})), {type:'module'});
-  worker.onmessage = e => {
-    const d = e.data;
-    if (d.type === 'progress') { showDl(d.loaded, d.total); return setStatus(`${cfg.ready?.[cfg.model] ? 'Cargando' : 'Descargando'} modelo… ${Math.round(d.loaded / d.total * 100)}%`); }
-    if (d.type === 'working') { hideDl(true); return setStatus('Transcribiendo…'); }
-    if (d.type === 'ready') hideDl(true);
-    if (d.type === 'error') hideDl(false);
-    const j = jobs.get(d.id); jobs.delete(d.id); if (!j) return;
-    d.type === 'error' ? j.reject(new Error(d.msg)) : j.resolve(d.text);
-  };
-  worker.onerror = e => { hideDl(false); jobs.forEach(j => j.reject(new Error(e.message || 'Error del motor de transcripción'))); jobs.clear(); worker = null; };
-  return worker;
-}
-function setStatus(t) { trStatus = t; document.querySelectorAll('.trb.busy').forEach(b => b.textContent = t); const el = $('#trState'); if (el) el.textContent = t; }
-const runWorker = msg => new Promise((resolve, reject) => { jobs.set(msg.id, {resolve, reject}); getWorker().postMessage(msg, msg.audio ? [msg.audio.buffer] : []); });
-async function to16k(blob) {
-  const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
-  const dec = await ac.decodeAudioData(await blob.arrayBuffer()); try { ac.close(); } catch (e) {}
-  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(dec.duration * 16000)), 16000);
-  const src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
-  return (await off.startRendering()).getChannelData(0).slice();
-}
-let queue = Promise.resolve();
-const pendingAudios = () => S.msgs.filter(m => m.kind === 'audio' && !m.tr && aliveMsg(m));
-function transcribeAll(ok) {
-  const list = pendingAudios(); if (!list.length) return;
-  if (cfg.engine === 'groq' && !cfg.groq) { toast('Añade tu clave de Groq'); return settingsSheet(); }
-  if (cfg.engine === 'local' && !cfg.ready?.[cfg.model] && !ok) return askDownload(() => transcribeAll(true));
-  list.forEach(m => transcribe(m.id, true, null, true)); toast(`Transcribiendo ${list.length} audio${list.length > 1 ? 's' : ''} en segundo plano`);
-}
-function askDownload(then) {
-  sheet(`<h3>Descargar modelo de transcripción</h3><div class="info" style="margin:0 0 12px">Para transcribir en el móvil hay que descargar el modelo <b>${MNAME[cfg.model]}</b> (${SIZE[cfg.model]}). Se hace <b>una sola vez</b> en este dispositivo y queda guardado. Mejor con wifi.</div>
-    <div class="acts"><button data-act="close">Ahora no</button><button class="primary" data-act="dlGo">⬇️ Descargar</button></div>`);
-  pendingDl = then;
-}
-let pendingDl = null;
-function transcribe(id, quiet, lang, ok) {
-  const m = S.msgs.find(x => x.id === id); if (!m || busy.has(id)) return;
-  if (cfg.engine === 'local' && !cfg.ready?.[cfg.model] && !ok && !dlActive) return askDownload(() => transcribe(id, quiet, lang, true));
-  if (cfg.engine === 'groq' && !cfg.groq) { if (!quiet) { toast('Añade tu clave de Groq en Ajustes'); settingsSheet(); } return; }
-  busy.add(id); setStatus(trStatus); if (cur().t === 'chat') refreshChat(false);
-  lang = lang || cfg.lang;
-  queue = queue.then(async () => {
-    try {
-      const blob = await get('blobs', m.blob); if (!blob) throw new Error('Audio no encontrado');
-      let text;
-      if (cfg.engine === 'groq') text = await groq(blob, m, lang);
-      else { if (!cfg.ready?.[cfg.model]) showDl(0, 0); setStatus('Preparando audio…'); const audio = await to16k(blob); text = await runWorker({type:'run', id:uid(), model:MODELS[cfg.model] || MODELS.base, audio, lang:LANG[lang]}); }
-      touch(m); m.tr = text || '(sin voz detectada)'; m.trBy = cfg.engine === 'groq' ? 'groq' : 'local-' + cfg.model; m.trLang = lang; save();
-    } catch (e) { toast(/fetch|network|load|import|locate/i.test(e.message) ? 'No se pudo descargar el motor (en esta vista previa está bloqueado)' : e.message); }
-    busy.delete(id); if (!busy.size) setStatus('Transcribiendo…');
-    if (cur().t === 'chat') refreshChat(false);
-  });
-}
-async function groq(blob, m, lang) {
-  const type = (blob.type || m.mime || '').split(';')[0], fd = new FormData();
-  fd.append('file', blob, `audio.${EXT[type] || 'webm'}`); fd.append('model', 'whisper-large-v3-turbo');
-  fd.append('response_format', 'json'); fd.append('temperature', '0'); if (lang) fd.append('language', lang);
-  const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {method:'POST', headers:{Authorization:'Bearer ' + cfg.groq}, body:fd});
-  if (res.status === 401) throw new Error('Clave de Groq no válida');
-  if (res.status === 429) throw new Error('Límite gratuito de Groq alcanzado, prueba más tarde');
-  if (!res.ok) throw new Error('Error ' + res.status);
-  return ((await res.json()).text || '').trim();
-}
-function preload(ok) {
-  if (!ok && !cfg.ready?.[cfg.model]) return askDownload(() => preload(true));
-  setStatus('Conectando…'); showDl(0, 0);
-  runWorker({type:'load', id:uid(), model:MODELS[cfg.model] || MODELS.base}).then(() => { setStatus('Modelo listo en este dispositivo ✓'); toast('Modelo descargado'); })
-    .catch(e => { setStatus('No se pudo descargar'); toast(/fetch|network|load|import|locate/i.test(e.message) ? 'No se pudo descargar el motor (en esta vista previa está bloqueado)' : e.message); });
 }
 
 /* ---------- live-formatting editor (contenteditable, text stays plain) ---------- */
@@ -686,7 +586,29 @@ function bindEditor(el, {send} = {}) {
   setText(el, el.textContent || '', null);
 }
 
-/* ---------- swipe: right = reply, left = move ---------- */
+/* ---------- instant camera: live preview, shutter sends the photo at once ---------- */
+let cam = null;
+async function openCamera(facing = 'environment') {
+  if (!navigator.mediaDevices?.getUserMedia) return $('#fPhoto').click();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing, width:{ideal:1920}, height:{ideal:1080}}, audio:false});
+    cam = {stream, facing}; const v = $('#camv'); v.srcObject = stream; $('#cam').hidden = false;
+    $('#camTo').textContent = cur().t === 'chat' ? '→ ' + node(cur().id).name + (cur().sub ? ' › ' + subName(node(cur().id), cur().sub) : '') : '→ Organizar';
+    await v.play().catch(() => {});
+  } catch (e) { cam = null; toast('Sin acceso a la cámara: usa la cámara del sistema'); $('#fPhoto').click(); }
+}
+function closeCamera() { if (cam) cam.stream.getTracks().forEach(t => t.stop()); cam = null; $('#cam').hidden = true; $('#camv').srcObject = null; }
+async function flipCamera() { const f = cam?.facing === 'user' ? 'environment' : 'user'; closeCamera(); openCamera(f); }
+function snap() {
+  const v = $('#camv'); if (!cam || !v.videoWidth) return;
+  const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+  c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+  const g = c.getContext('2d'); if (cam.facing === 'user') { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(v, 0, 0, c.width, c.height);
+  $('#cam').classList.add('flash'); setTimeout(() => $('#cam').classList.remove('flash'), 180);
+  c.toBlob(b => { closeCamera(); if (b) addMedia('photo', b); }, 'image/jpeg', 0.6);
+}
+
+/* ---------- swipe: right = reply; left = move (Organizar) or pick a subtopic (topics) ---------- */
 let swallow = false;
 function bindSwipe(box) {
   let sw = null;
@@ -702,7 +624,8 @@ function bindSwipe(box) {
     swallow = true; setTimeout(() => swallow = false, 400);
     el.style.transition = 'transform .15s'; el.style.transform = ''; setTimeout(() => el.style.transition = '', 160);
     el.parentElement.classList.remove('sr', 'sl');
-    if (dx > 50) setReply(el.dataset.m); else if (dx < -50) { pick = {mid:el.dataset.m}; moveSheet(); }
+    if (dx > 50) setReply(el.dataset.m);
+    else if (dx < -50) { pick = {mid:el.dataset.m}; node(cur().id)?.sys ? moveSheet() : subSheet(); }
   };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
 }
@@ -710,28 +633,49 @@ function bindSwipe(box) {
 /* ---------- events ---------- */
 const A = {
   back, close: closeSheet, settings: settingsSheet,
-  new: b => nodeSheet(b.dataset.type),
-  edit: () => { const n = node(cur().id); if (n) nodeSheet(n.type, n); },
+  new: () => nodeSheet(),
+  edit: () => { const n = node(cur().id); if (n && !n.sys) nodeSheet(n); },
   pickIcon: b => { pick.icon = b.dataset.v; document.querySelectorAll('#nIcons button').forEach(x => x.classList.toggle('on', x === b)); },
   pickColor: b => { pick.color = b.dataset.v; document.querySelectorAll('#nColors button').forEach(x => x.classList.toggle('on', x === b)); },
   saveNode: () => {
     const name = $('#nName').value.trim(); if (!name) { $('#nName').focus(); return; }
-    if (pick.id) { const n = node(pick.id); Object.assign(touch(n), {name, icon:pick.icon, color:pick.color}); save(); render(); }
-    else { const v = cur(); const n = mkNode(pick.type, name, v.t === 'home' ? null : v.id, pick.icon, pick.color); closeSheet(); if (n.type === 'chat') open(n.id); else render(); }
+    if (pick.id) {
+      const n = touch(node(pick.id)); Object.assign(n, {name, icon:pick.icon, color:pick.color});
+      document.querySelectorAll('[data-sub]').forEach(i => { const x = subsOf(n).find(y => y.id === i.dataset.sub); if (x && i.value.trim()) x.name = i.value.trim(); });
+      save(); render();
+    } else {
+      const n = mkNode(name, pick.icon, pick.color); closeSheet();
+      if (pick.thenMove) { const m = S.msgs.find(x => x.id === pick.thenMove); if (m) return moveTo(m, n.id); }
+      open(n.id);
+    }
   },
-  delNode: b => {
-    const n = touch(node(pick.id)); n.del = Date.now(); delete n.order; save(); nav.pop(); render(); toast('Movido a la papelera');
+  delNode: () => { const n = touch(node(pick.id)); n.del = Date.now(); delete n.order; save(); nav = [{t:'home'}]; render(); toast('Topic movido a la papelera'); },
+  subDel: b => { const n = touch(node(pick.id)); n.subs = subsOf(n).filter(x => x.id !== b.dataset.v); S.msgs.forEach(m => { if (m.chat === n.id && m.sub === b.dataset.v) { touch(m); delete m.sub; } }); save(); nodeSheet(n); toast('Subtopic borrado'); },
+  subF: b => { cur().sub = b.dataset.v || null; render(); },
+  subNew: () => { pick = {mid:null}; sheet(`<h3>Nuevo subtopic</h3><input id="subName" placeholder="Nombre" maxlength="40"><div class="acts"><button data-act="close">Cancelar</button><button class="primary" data-act="subCreate">Crear</button></div>`); setTimeout(() => $('#subName')?.focus(), 50); },
+  subCreate: () => {
+    const name = $('#subName').value.trim(); if (!name) return $('#subName').focus();
+    const c = node(cur().id), x = newSub(c, name);
+    if (pick.mid) return setSub(S.msgs.find(m => m.id === pick.mid), x.id);
+    closeSheet(); cur().sub = x.id; render();
   },
+  subSet: b => setSub(S.msgs.find(m => m.id === pick.mid), b.dataset.v),
+  mSub: subSheet,
   send: () => { const tx = $('#tx'); if (tx && tx.textContent.trim()) sendText(); else startRec(); },
   recCancel: () => stopRec(true), recSend: () => stopRec(false),
-  photo: () => $('#fPhoto').click(),
+  photo: () => openCamera(),
+  file: () => $('#fFile').click(),
+  camShot: () => snap(), camClose: () => closeCamera(), camFlip: () => flipCamera(),
   pins: () => { const p = msgsOf(cur().id).filter(m => m.pin); pick.pi = ((pick.pi ?? p.length) - 1 + p.length) % p.length; const el = document.getElementById('m-' + p[pick.pi].id); el?.scrollIntoView({block:'center', behavior:'smooth'}); el?.classList.add('flash'); setTimeout(() => el?.classList.remove('flash'), 1200); },
-  mCopy: async () => { const m = S.msgs.find(x => x.id === pick.mid); try { await navigator.clipboard.writeText(m.text || m.tr || ''); toast('Copiado'); } catch (e) { toast('No se pudo copiar'); } closeSheet(); },
+  mCopy: async () => { const m = S.msgs.find(x => x.id === pick.mid); try { await navigator.clipboard.writeText(m.text || ''); toast('Copiado'); } catch (e) { toast('No se pudo copiar'); } closeSheet(); },
   mEdit: () => { const m = S.msgs.find(x => x.id === pick.mid); sheet(`<h3>Editar</h3><div class="ed" id="eTx" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Texto"></div><div class="acts"><button data-act="close">Cancelar</button><button class="primary" data-act="mSave">Guardar</button></div>`); const ed = $('#eTx'); ed.textContent = m.text; bindEditor(ed); },
   mSave: () => { const m = S.msgs.find(x => x.id === pick.mid); const t = $('#eTx').textContent.trim(); if (!t && m.kind === 'text') return; if (t !== m.text) { touch(m); m.text = t; m.edited = true; save(); } closeSheet(); refreshChat(false); },
+  aTitle: b => { const m = S.msgs.find(x => x.id === b.dataset.v); if (!m) return; pick = {mid:m.id}; sheet(`<h3>Título del audio</h3><input id="aT" placeholder="Sin título" maxlength="80" value="${esc(m.title || '')}"><div class="acts"><button data-act="close">Cancelar</button><button class="primary" data-act="aSave">Guardar</button></div>`); setTimeout(() => $('#aT')?.focus(), 50); },
+  aSave: () => { const m = S.msgs.find(x => x.id === pick.mid); const t = $('#aT').value.trim(); if (t !== (m.title || '')) { touch(m); if (t) m.title = t; else delete m.title; save(); } closeSheet(); refreshChat(false); },
   mPin: () => { const m = S.msgs.find(x => x.id === pick.mid); touch(m); m.pin = !m.pin; save(); render(); },
   mMove: moveSheet,
-  mMoveTo: b => { const m = S.msgs.find(x => x.id === pick.mid); touch(m); m.movedFrom = pathOf(m.chat).join(' › '); m.movedAt = Date.now(); m.chat = b.dataset.v; save(); render(); toast('Movido a ' + node(b.dataset.v).name); },
+  mMoveTo: b => moveTo(S.msgs.find(x => x.id === pick.mid), b.dataset.v),
+  mMoveNew: () => { const mid = pick.mid; nodeSheet(); pick.thenMove = mid; },
   mReply: () => { closeSheet(); setReply(pick.mid); },
   replyCancel: () => setReply(null),
   qNote: () => { sheet(`<h3>Nota rápida → Organizar</h3><div class="ed" id="qTx" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escribe… *negrita*, _cursiva_, - listas"></div><div class="acts"><button data-act="close">Cancelar</button><button class="primary" data-act="qSave">Guardar</button></div>`); bindEditor($('#qTx')); setTimeout(() => $('#qTx')?.focus(), 50); },
@@ -741,21 +685,9 @@ const A = {
   tRestore: b => { const o = b.dataset.k === 'n' ? node(b.dataset.v) : S.msgs.find(x => x.id === b.dataset.v); if (o) { touch(o); delete o.del; } save(); render(); trashSheet(); toast('Restaurado'); },
   tKill: b => { killItem(b.dataset.k, b.dataset.v); trashSheet(); },
   tEmpty: b => { if (!pick.confirm) { pick.confirm = true; b.textContent = '¿Seguro? No se puede deshacer'; return; } trashItems().forEach(x => killItem(x.k, x.id)); trashSheet(); toast('Papelera vaciada'); },
-  ord: () => { cur().ord = !cur().ord; renderList(cur().t === 'folder' ? cur().id : null); },
-  up: b => { shift(b.dataset.v, -1); renderList(cur().t === 'folder' ? cur().id : null); },
-  dn: b => { shift(b.dataset.v, 1); renderList(cur().t === 'folder' ? cur().id : null); },
-  nMove: nodeMoveSheet,
-  nMoveTo: b => { const n = touch(node(pick.id)); n.parent = b.dataset.v || null; delete n.order; save(); render(); toast('Movido'); },
-  tr: b => transcribe(b.dataset.v),
-  trLang: b => { const id = pick.mid; closeSheet(); transcribe(id, false, b.dataset.v); },
-  trEngine: b => { cfg.engine = b.dataset.v; saveCfg(); settingsSheet(); },
-  trModel: b => { cfg.model = b.dataset.v; saveCfg(); settingsSheet(); },
-  trDefLang: b => { cfg.lang = b.dataset.v; saveCfg(); settingsSheet(); },
-  trPreload: () => preload(),
-  trAll: () => { closeSheet(); transcribeAll(); },
-  dlGo: () => { closeSheet(); const f = pendingDl; pendingDl = null; f?.(); },
-  saveGroq: () => { cfg.groq = $('#cGroq').value.trim(); saveCfg(); toast(cfg.groq ? 'Clave guardada en este dispositivo' : 'Clave borrada'); },
-  autoTr: b => { cfg.autoTr = b.dataset.v === '1'; saveCfg(); settingsSheet(); if (cfg.autoTr && pendingAudios().length) toast('Puedes transcribir también los audios antiguos con el botón de abajo'); },
+  ord: () => { cur().ord = !cur().ord; renderList(); },
+  up: b => { shift(b.dataset.v, -1); renderList(); },
+  dn: b => { shift(b.dataset.v, 1); renderList(); },
   speed: () => { rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; document.querySelectorAll('audio').forEach(a => a.playbackRate = rate); document.querySelectorAll('.spd').forEach(x => x.textContent = rateTxt()); },
   cloud: () => { closeSheet(); window.CloudBackup ? CloudBackup.open() : toast('Sincronización no disponible aquí'); },
   theme: b => { cfg.theme = b.dataset.v; saveCfg(); settingsSheet(); },
@@ -776,6 +708,14 @@ $('#viewer').addEventListener('click', () => $('#viewer').hidden = true);
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#viewer').hidden) $('#viewer').hidden = true; else if (!$('#sheet').hidden) closeSheet(); else back(); });
 $('#fPhoto').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) addMedia('photo', await shrink(f)); });
 $('#fAudio').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) addMedia('audio', f); });
+const MAX_FILE = 20 * 1048576;
+$('#fFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (/^image\/(jpeg|png|webp|heic|heif|gif)$/.test(f.type)) return addMedia('photo', await shrink(f));
+  if (f.size > MAX_FILE) return toast('Archivo demasiado grande (máx. 20 MB)');
+  addMedia('file', f, null, {name:f.name});
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'subName') { e.preventDefault(); A.subCreate(); } if (e.key === 'Enter' && (e.target.id === 'aT' || e.target.id === 'nName')) { e.preventDefault(); (e.target.id === 'aT' ? A.aSave : A.saveNode)(); } });
 $('#fImport').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importAll(f); });
 
 /* ---------- sync merge: newest version of each item wins, deletions are remembered ---------- */
@@ -792,17 +732,28 @@ function mergeState(a, b) {
 function softRefresh() {
   const v = cur();
   if (v.t === 'chat') { if (!node(v.id) || !aliveNode(v.id)) { nav = [{t:'home'}]; return render(); } const box = $('#msgs'); if (!box) return; const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.innerHTML = msgsHTML(v.id); hydrate(); if (atEnd) box.scrollTop = box.scrollHeight; }
-  else if ($('#list')) { if (v.t === 'folder' && !aliveNode(v.id)) { nav = [{t:'home'}]; return render(); } renderList(v.t === 'folder' ? v.id : null); }
+  else if ($('#list')) renderList();
 }
 
 /* ---------- start ---------- */
+// v2: folders are gone; every chat becomes a top-level topic, folder "Organizar" chats empty into the main one.
+function migrate() {
+  const folders = S.nodes.filter(n => n.type === 'folder'); if (!folders.length && !S.nodes.some(n => n.parent)) return;
+  const sysIds = new Set(S.nodes.filter(n => n.sys && n.id !== 'inbox').map(n => n.id));
+  S.msgs.forEach(m => { if (sysIds.has(m.chat)) { touch(m); m.chat = 'inbox'; } });
+  bury([...folders.map(n => n.id), ...sysIds]);
+  S.nodes = S.nodes.filter(n => n.type === 'chat' && !sysIds.has(n.id));
+  S.nodes.forEach(n => { if (n.parent) { touch(n); n.parent = null; delete n.order; } });
+  save();
+}
 function ensureInbox() { if (!node('inbox')) S.nodes.unshift({...INBOX}); }
 (async () => {
   db = await openDB();
   const st = await get('kv', 'state'); const c = await get('kv', 'cfg');
   if (c) cfg = {...cfg, ...c};
   if (st && st.nodes) S = {gone:{}, ...st};
-  ensureInbox(); purgeOld(); applyTheme(); render();
+  ensureInbox(); migrate(); purgeOld(); applyTheme(); render();
+  try { caches.delete('transformers-cache'); } catch (e) {}
   if (window.CloudBackup) CloudBackup.init({
     app: 'mind-harvest',
     getData: () => S,

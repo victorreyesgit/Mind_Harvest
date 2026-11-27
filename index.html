@@ -95,7 +95,10 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .info{font-size:13px;color:var(--muted);margin:-6px 0 12px}
 .lrow{display:flex;align-items:center;justify-content:space-between}
 .lk{font-size:13px;font-weight:700;color:var(--accent);padding:6px 4px}
-.row.ord{cursor:default;position:relative}
+.row.ord{cursor:grab;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;outline:2px dashed color-mix(in srgb,var(--accent) 40%,transparent);outline-offset:-2px}
+.row.ord.dragging{cursor:grabbing;opacity:.85;transform:scale(1.05);box-shadow:0 12px 28px -10px rgba(0,0,0,.35);z-index:2}
+.xdel{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;background:#d33;color:#fff;font-size:14px;font-weight:800;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:3}
+.grip{position:absolute;bottom:8px;right:12px;color:var(--muted);font-size:18px}
 .ordb{display:flex;gap:6px;width:100%}.ordb button{flex:1;height:36px;border-radius:10px;background:var(--bg);font-size:18px;text-align:center;font-weight:800;color:var(--accent)}
 .row.inbox .ordb{display:none}
 .spd{margin:0 0 2px;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent)}
@@ -280,13 +283,14 @@ const subName = (c, id) => (subsOf(c).find(x => x.id === id) || {}).name || '';
 function row(n, ord) {
   const inner = `<span class="ico">${esc(n.icon || '💬')}</span><span class="rt"><b>${esc(n.name)}</b><small>${esc(preview(msgsOf(n.id).at(-1)))}</small></span>`;
   const st = `style="--c:${esc(n.color || COLORS[0])}"`;
-  if (ord && !n.sys) return `<div class="row ord" ${st}>${inner}<span class="ordb"><button data-act="up" data-v="${esc(n.id)}" aria-label="Antes">‹</button><button data-act="dn" data-v="${esc(n.id)}" aria-label="Después">›</button></span></div>`;
+  if (ord && !n.sys) return `<div class="row ord" data-drag="${esc(n.id)}" ${st}><button class="xdel" data-act="topicDel" data-v="${esc(n.id)}" aria-label="Borrar ${esc(n.name)}">✕</button>${inner}<span class="grip" aria-hidden="true">⠿</span></div>`;
   return `<button class="row${n.sys ? ' inbox' : ''}" data-open="${esc(n.id)}" ${st}>${inner}</button>`;
 }
 function listHTML() {
   const ts = topics(), ord = !!cur().ord;
   let h = row(node('inbox'));
-  h += `<div class="label lrow"><span>Topics</span>${ts.length > 1 ? `<button class="lk" data-act="ord">${ord ? 'Listo' : 'Ordenar'}</button>` : ''}</div>`;
+  h += `<div class="label lrow"><span>Topics</span>${ts.length ? `<button class="lk" data-act="ord">${ord ? 'Listo' : 'Editar'}</button>` : ''}</div>`;
+  if (ord) h += `<div class="info" style="margin:0 2px 8px">Arrastra las fichas para ordenarlas · ✕ las manda a la papelera</div>`;
   h += ts.length ? `<div class="grid">` + ts.map(n => row(n, ord)).join('') + '</div>' : `<div class="empty">Crea tu primer topic.</div>`;
   return h + `<div class="addtop"><button class="dash" data-act="new">+ Topic</button></div>`;
 }
@@ -301,7 +305,7 @@ function resultsHTML(q) {
   return (ns.length ? `<div class="label">Topics</div><div class="grid">` + ns.map(n => row(n)).join('') + '</div>' : '')
     + (ms.length ? `<div class="label">Mensajes (${ms.length})</div>` + ms.map(m => `<button class="hit" data-hit="${esc(m.id)}"><small>${esc(where(m))} · ${when(m.ts)}</small>${ico(m)}${snippet(searchText(m), q)}</button>`).join('') : '');
 }
-function renderList() { const r = resultsHTML(cur().q || ''); $('#list').innerHTML = r ?? listHTML(); }
+function renderList() { const r = resultsHTML(cur().q || ''); $('#list').innerHTML = r ?? listHTML(); if (!r && cur().ord) bindDrag($('#list .grid')); }
 function chipsHTML(c, v) {
   if (c.sys) return '';
   const all = subsOf(c), cnt = id => S.msgs.filter(m => m.chat === c.id && !m.del && m.sub === id).length;
@@ -588,6 +592,29 @@ function bindEditor(el, {send} = {}) {
   setText(el, el.textContent || '', null);
 }
 
+/* ---------- drag to reorder topics (touch and mouse) ---------- */
+function bindDrag(grid) {
+  if (!grid) return; let d = null;
+  grid.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-drag]'); if (!el || e.target.closest('.xdel') || e.button > 0) return;
+    d = {el}; el.classList.add('dragging'); try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  grid.addEventListener('pointermove', e => {
+    if (!d) return; e.preventDefault();
+    if (e.clientY < 70) window.scrollBy(0, -12); else if (e.clientY > innerHeight - 70) window.scrollBy(0, 12);
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drag]');
+    if (!over || over === d.el || over.parentElement !== grid) return;
+    const items = [...grid.children], from = items.indexOf(d.el), to = items.indexOf(over);
+    grid.insertBefore(d.el, from < to ? over.nextSibling : over);
+  });
+  const end = () => {
+    if (!d) return; d.el.classList.remove('dragging'); d = null;
+    [...grid.querySelectorAll('[data-drag]')].forEach((el, k) => { const n = node(el.dataset.drag); if (n && n.order !== k) { touch(n); n.order = k; } });
+    save();
+  };
+  grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
+}
+
 /* ---------- instant camera: live preview, shutter sends the photo at once ---------- */
 let cam = null;
 async function openCamera(facing = 'environment') {
@@ -688,8 +715,7 @@ const A = {
   tKill: b => { killItem(b.dataset.k, b.dataset.v); trashSheet(); },
   tEmpty: b => { if (!pick.confirm) { pick.confirm = true; b.textContent = '¿Seguro? No se puede deshacer'; return; } trashItems().forEach(x => killItem(x.k, x.id)); trashSheet(); toast('Papelera vaciada'); },
   ord: () => { cur().ord = !cur().ord; renderList(); },
-  up: b => { shift(b.dataset.v, -1); renderList(); },
-  dn: b => { shift(b.dataset.v, 1); renderList(); },
+  topicDel: b => { const n = touch(node(b.dataset.v)); n.del = Date.now(); delete n.order; save(); if (!topics().length) cur().ord = false; renderList(); toast('«' + n.name + '» a la papelera'); },
   speed: () => { rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; document.querySelectorAll('audio').forEach(a => a.playbackRate = rate); document.querySelectorAll('.spd').forEach(x => x.textContent = rateTxt()); },
   cloud: () => { closeSheet(); window.CloudBackup ? CloudBackup.open() : toast('Sincronización no disponible aquí'); },
   theme: b => { cfg.theme = b.dataset.v; saveCfg(); settingsSheet(); },

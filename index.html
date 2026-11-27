@@ -83,6 +83,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .atitle{display:block;font-weight:800;font-size:14px;margin:1px 0 3px;text-align:left}.atitle.empty{font-weight:600;color:var(--muted);font-size:13px}
 .filec{display:flex;align-items:center;gap:10px;min-width:200px;max-width:260px;padding:8px 10px;border-radius:12px;background:var(--bg);color:inherit;text-decoration:none;margin:1px 0 3px}
 .filec>span:first-child{font-size:26px}.filec b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.filec small{color:var(--muted)}
+.emrow{display:flex;gap:10px;align-items:center;margin-bottom:10px}.emnow{width:48px;height:48px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:26px;flex:none}.emrow input{margin:0!important}
 .subrow{display:flex;gap:8px;margin-bottom:8px}.subrow input{flex:1;margin:0!important}.subrow button{width:48px;border-radius:12px;border:1px solid var(--line);text-align:center;flex:none}
 .cam{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -92,9 +93,19 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .camtop .ib{background:rgba(0,0,0,.35);color:#fff}
 .shutter{position:relative;width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box;margin-bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center}
 .shutter:active{transform:scale(.92)}
+.wcode{font:800 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center;padding:14px;border-radius:14px;background:var(--bg);margin-bottom:10px;user-select:none;-webkit-user-select:none}
 .info{font-size:13px;color:var(--muted);margin:-6px 0 12px}
 .lrow{display:flex;align-items:center;justify-content:space-between}
 .lk{font-size:13px;font-weight:700;color:var(--accent);padding:6px 4px}
+.elist{display:flex;flex-direction:column;gap:8px}
+.erow{display:flex;align-items:flex-start;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 4px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.erow.dragging{opacity:.9;transform:scale(1.02);box-shadow:0 12px 28px -10px rgba(0,0,0,.35);position:relative;z-index:2}
+.erow .grip{position:static;width:34px;height:44px;display:grid;place-items:center;font-size:22px;color:var(--muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.erow .ico{cursor:pointer}
+.ebody{flex:1;display:flex;flex-direction:column;gap:4px}
+.ename{font-weight:800;font-size:16px;text-align:left;padding:2px 0}
+.ebody textarea{font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:0;border-radius:10px;padding:7px 10px;resize:none;overflow:hidden;width:100%}
+.erow .xdel{position:static;flex:none;width:32px;height:32px;margin-top:6px}
 .row.ord{cursor:grab;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;outline:2px dashed color-mix(in srgb,var(--accent) 40%,transparent);outline-offset:-2px}
 .row.ord.dragging{cursor:grabbing;opacity:.85;transform:scale(1.05);box-shadow:0 12px 28px -10px rgba(0,0,0,.35);z-index:2}
 .xdel{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;background:#d33;color:#fff;font-size:14px;font-weight:800;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:3}
@@ -104,6 +115,9 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .spd{margin:0 0 2px;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent)}
 .trow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .trow .rt small{white-space:nowrap}
+.tsel{width:100%;text-align:left;border-radius:12px;padding:8px 6px}.tsel.on{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.tchk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--on);flex:none}.tsel.on .tchk{background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
 .trow button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);text-align:center;flex:none}
 .ph{display:block;max-width:100%;max-height:340px;border-radius:11px;margin:1px 0 4px;background:var(--line);min-height:60px;min-width:120px;object-fit:cover}
 audio{display:block;width:240px;max-width:100%;height:40px;margin:2px 0 3px}
@@ -190,7 +204,7 @@ const kids = id => S.nodes.filter(n => n.parent === id && !n.del);
 const msgsOf = id => S.msgs.filter(m => m.chat === id && !m.del).sort((a, b) => a.ts - b.ts);
 function aliveNode(id) { let n = node(id); if (!n) return false; while (n) { if (n.del) return false; n = node(n.parent); } return true; }
 const aliveMsg = m => !m.del && aliveNode(m.chat);
-const DAY = 864e5, KEEP = 30;
+const DAY = 864e5;
 function sortSibs(list) {
   return list.sort((a, b) => {
     const ao = a.order ?? null, bo = b.order ?? null;
@@ -203,12 +217,6 @@ function sibs(n) { return sortSibs(kids(n.parent).filter(x => x.type === n.type 
 function shift(id, d) {
   const n = node(id), l = sibs(n), i = l.indexOf(n), j = i + d; if (j < 0 || j >= l.length) return;
   [l[i], l[j]] = [l[j], l[i]]; l.forEach((x, k) => { if (x.order !== k) touch(x); x.order = k; }); save();
-}
-function purgeOld() {
-  const lim = Date.now() - KEEP * DAY;
-  S.nodes.filter(n => n.del && n.del < lim).forEach(n => removeNode(n.id));
-  S.msgs.filter(m => m.del && m.del < lim).forEach(m => { if (m.blob) delBlob(m.blob); bury([m.id]); });
-  S.msgs = S.msgs.filter(m => !(m.del && m.del < lim)); save();
 }
 function pathOf(id) { const out = []; let n = node(id); while (n) { out.unshift(n.name); n = node(n.parent); } return out; }
 function desc(id) { const out = []; const walk = p => kids(p).forEach(k => { out.push(k); walk(k.id); }); walk(id); return out; }
@@ -286,12 +294,21 @@ function row(n, ord) {
   if (ord && !n.sys) return `<div class="row ord" data-drag="${esc(n.id)}" ${st}><button class="xdel" data-act="topicDel" data-v="${esc(n.id)}" aria-label="Borrar ${esc(n.name)}">✕</button>${inner}<span class="grip" aria-hidden="true">⠿</span></div>`;
   return `<button class="row${n.sys ? ' inbox' : ''}" data-open="${esc(n.id)}" ${st}>${inner}</button>`;
 }
+function erow(n) {
+  return `<div class="erow" data-drag="${esc(n.id)}" style="--c:${esc(n.color || COLORS[0])}"><span class="grip" aria-label="Arrastrar para ordenar">⠿</span>
+    <button class="ico" data-act="editTopic" data-v="${esc(n.id)}" aria-label="Editar ${esc(n.name)}">${esc(n.icon || '💬')}</button>
+    <div class="ebody"><button class="ename" data-act="editTopic" data-v="${esc(n.id)}">${esc(n.name)}</button>
+      <textarea data-desc="${esc(n.id)}" rows="1" maxlength="160" placeholder="Descripción corta…">${esc(n.desc || '')}</textarea></div>
+    <button class="xdel" data-act="topicDel" data-v="${esc(n.id)}" aria-label="Mandar ${esc(n.name)} a la papelera">✕</button></div>`;
+}
 function listHTML() {
   const ts = topics(), ord = !!cur().ord;
   let h = row(node('inbox'));
   h += `<div class="label lrow"><span>Topics</span><button class="lk" data-act="ord">${ord ? 'Listo' : 'Editar'}</button></div>`;
-  if (ord && ts.length) h += `<div class="info" style="margin:0 2px 8px">Arrastra las fichas para ordenarlas · ✕ las manda a la papelera</div>`;
-  h += ts.length ? `<div class="grid">` + ts.map(n => row(n, ord)).join('') + '</div>' : `<div class="empty">${ord ? 'Crea tu primer topic.' : 'Toca «Editar» para crear tu primer topic.'}</div>`;
+  if (ord && ts.length) h += `<div class="info" style="margin:0 2px 8px">Arrastra ⠿ para ordenar · toca el icono o el nombre para editarlo · la descripción solo la ves aquí</div>`;
+  if (!ts.length) h += `<div class="empty">${ord ? 'Crea tu primer topic.' : 'Toca «Editar» para crear tu primer topic.'}</div>`;
+  else if (ord) h += `<div class="elist" id="elist">` + ts.map(erow).join('') + '</div>';
+  else h += `<div class="grid">` + ts.map(n => row(n)).join('') + '</div>';
   return h + (ord ? `<div class="addtop"><button class="dash" data-act="new">+ Topic</button></div>` : '');
 }
 const searchText = m => [m.title, m.name, m.text].filter(Boolean).join(' · ');
@@ -305,7 +322,15 @@ function resultsHTML(q) {
   return (ns.length ? `<div class="label">Topics</div><div class="grid">` + ns.map(n => row(n)).join('') + '</div>' : '')
     + (ms.length ? `<div class="label">Mensajes (${ms.length})</div>` + ms.map(m => `<button class="hit" data-hit="${esc(m.id)}"><small>${esc(where(m))} · ${when(m.ts)}</small>${ico(m)}${snippet(searchText(m), q)}</button>`).join('') : '');
 }
-function renderList() { const r = resultsHTML(cur().q || ''); $('#list').innerHTML = r ?? listHTML(); if (!r && cur().ord) bindDrag($('#list .grid')); }
+function renderList() {
+  const r = resultsHTML(cur().q || ''); $('#list').innerHTML = r ?? listHTML();
+  const el = !r && cur().ord && $('#elist'); if (!el) return;
+  bindDrag(el);
+  el.querySelectorAll('textarea[data-desc]').forEach(t => {
+    const fit = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit();
+    t.addEventListener('input', () => { fit(); const n = node(t.dataset.desc); if (!n) return; touch(n); const v = t.value.trim(); if (v) n.desc = v; else delete n.desc; save(); });
+  });
+}
 function chipsHTML(c, v) {
   if (c.sys) return '';
   const all = subsOf(c), cnt = id => S.msgs.filter(m => m.chat === c.id && !m.del && m.sub === id).length;
@@ -449,7 +474,7 @@ function nodeSheet(n) {
   pick = {id:n?.id, icon:n?.icon || '💬', color:n?.color || COLORS[0], confirm:false};
   sheet(`<h3>${n ? 'Editar topic' : 'Nuevo topic'}</h3>
     <input id="nName" placeholder="Nombre del topic" value="${esc(n?.name || '')}" maxlength="60">
-    <div class="sub" style="margin-bottom:6px">Icono</div><div class="icons" id="nIcons">${ICONS.map(i => `<button data-act="pickIcon" data-v="${i}" class="${i === pick.icon ? 'on' : ''}">${i}</button>`).join('')}</div>
+    <div class="sub" style="margin-bottom:6px">Icono · toca uno o escribe cualquier emoji</div><div class="emrow"><span class="emnow" id="emNow">${esc(pick.icon)}</span><input id="nEmoji" placeholder="Escribe un emoji 🙂" autocomplete="off" aria-label="Emoji desde el teclado"></div><div class="icons" id="nIcons">${ICONS.map(i => `<button data-act="pickIcon" data-v="${i}" class="${i === pick.icon ? 'on' : ''}">${i}</button>`).join('')}</div>
     <div class="sub" style="margin-bottom:6px">Color</div><div class="icons" id="nColors">${COLORS.map(c => `<button data-act="pickColor" data-v="${c}" class="sw${c === pick.color ? ' on' : ''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>
     ${n && subsOf(n).length ? `<div class="sub" style="margin-bottom:6px">Subtopics</div>${subsOf(n).map(x => `<div class="subrow"><input data-sub="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nombre del subtopic"><button data-act="subDel" data-v="${esc(x.id)}" aria-label="Borrar subtopic">🗑️</button></div>`).join('')}<div class="info" style="margin:4px 0 10px">Borrar un subtopic no borra sus mensajes: siguen en «Todos».</div>` : ''}
     <div class="acts"><button data-act="close">Cancelar</button><button class="primary" data-act="saveNode">Guardar</button></div>
@@ -493,11 +518,11 @@ function settingsSheet() {
     <div class="card"><b>Sincronización (GitHub)</b><p>Tus notas, fotos, audios y archivos se guardan en <code>app-backups/mind-harvest/</code> y se juntan entre tus dispositivos: al abrir la app, al volver a ella y unos segundos después de cada cambio.</p>
       <div class="acts" style="margin-top:0"><button class="primary" data-act="cloud">☁️ Configurar / sincronizar</button></div></div>
     <div class="card"><b>Tema</b><div class="seg">${[['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([k, l]) => `<button data-act="theme" data-v="${k}" class="${cfg.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <div class="card"><b>Papelera</b><p>Se vacía sola a los ${KEEP} días.</p><div class="acts" style="margin-top:0"><button data-act="trash">🗑️ Abrir papelera (${nTrash})</button></div></div>
+    <div class="card"><b>Papelera</b><p>Nada se borra solo: para borrar definitivamente, selecciona en la papelera.</p><div class="acts" style="margin-top:0"><button data-act="trash">🗑️ Abrir papelera (${nTrash})</button></div></div>
     <div class="card"><b>Copia local</b><p>${live.length} mensajes · ${n('photo')} fotos · ${n('audio')} audios · ${n('file')} archivos · ${mb} MB</p>
       <div class="acts" style="margin-top:0"><button data-act="export">Exportar</button><button data-act="import">Importar</button></div></div>
     <div class="card"><b>Empezar de cero</b><p>Borra todos los topics, mensajes, fotos, audios y archivos. Si la sincronización está activa, también se borran en tus otros dispositivos.</p>
-      <div class="acts" style="margin-top:0"><button class="danger" data-act="wipe" id="wipe">🧨 Borrar todo</button></div></div>
+      <div class="acts" style="margin-top:0"><button class="danger" data-act="wipe">🧨 Borrar todo…</button></div></div>
     <div class="acts"><button data-act="close">Cerrar</button></div>`);
 }
 function trashItems() {
@@ -505,11 +530,12 @@ function trashItems() {
   const ms = S.msgs.filter(m => m.del && aliveNode(m.chat)).map(m => ({k:'m', id:m.id, del:m.del, icon:'💬', name:preview(m), where:node(m.chat).name}));
   return [...ns, ...ms].sort((a, b) => b.del - a.del);
 }
-function trashSheet() {
-  const it = trashItems(); pick = {confirm:false};
-  sheet(`<h3>Papelera</h3>${it.length ? it.map(x => `<div class="trow"><span class="ico">${esc(x.icon)}</span><span class="rt"><b>${esc(x.name)}</b><small>${esc(x.where)} · quedan ${Math.max(0, KEEP - Math.floor((Date.now() - x.del) / DAY))} días</small></span>
-      <button data-act="tRestore" data-k="${x.k}" data-v="${esc(x.id)}" aria-label="Restaurar">↺</button><button data-act="tKill" data-k="${x.k}" data-v="${esc(x.id)}" aria-label="Borrar para siempre">✕</button></div>`).join('')
-    + `<div class="acts" style="margin-top:12px"><button class="danger" data-act="tEmpty" id="tEmpty">Vaciar papelera</button></div>` : '<div class="empty">Vacía.</div>'}
+function trashSheet(keepSel) {
+  const it = trashItems(); if (!keepSel) pick = {confirm:false, sel:new Set()};
+  const sel = pick.sel, n = sel.size, fd = t => new Date(t).toLocaleDateString('es', {day:'numeric', month:'short'});
+  sheet(`<h3>Papelera</h3>${it.length ? `<div class="lrow" style="margin-bottom:8px"><span class="sub">${n ? n + ' seleccionado' + (n > 1 ? 's' : '') : 'Toca para seleccionar'}</span><button class="lk" data-act="tAll">${n === it.length ? 'Ninguno' : 'Seleccionar todo'}</button></div>`
+    + it.map(x => `<button class="trow tsel${sel.has(x.k + ':' + x.id) ? ' on' : ''}" data-act="tToggle" data-v="${esc(x.k + ':' + x.id)}"><span class="tchk">${sel.has(x.k + ':' + x.id) ? '✓' : ''}</span><span class="ico">${esc(x.icon)}</span><span class="rt"><b>${esc(x.name)}</b><small>${esc(x.where)} · borrado el ${fd(x.del)}</small></span></button>`).join('')
+    + `<div class="acts" style="margin-top:12px"><button data-act="tRestoreSel" ${n ? '' : 'disabled'}>↺ Restaurar${n ? ' (' + n + ')' : ''}</button><button class="${n ? 'danger' : ''}" data-act="tKillSel" id="tKillSel" ${n ? '' : 'disabled'}>Borrar para siempre${n ? ' (' + n + ')' : ''}</button></div>` : '<div class="empty">Vacía.</div>'}
     <div class="acts"><button data-act="close">Cerrar</button></div>`);
 }
 function killItem(k, id) {
@@ -596,7 +622,7 @@ function bindEditor(el, {send} = {}) {
 function bindDrag(grid) {
   if (!grid) return; let d = null;
   grid.addEventListener('pointerdown', e => {
-    const el = e.target.closest('[data-drag]'); if (!el || e.target.closest('.xdel') || e.button > 0) return;
+    const el = e.target.closest('[data-drag]'); if (!el || !e.target.closest('.grip') || e.button > 0) return; e.preventDefault();
     d = {el}; el.classList.add('dragging'); try { el.setPointerCapture(e.pointerId); } catch (_) {}
   });
   grid.addEventListener('pointermove', e => {
@@ -664,7 +690,7 @@ const A = {
   back, close: closeSheet, settings: settingsSheet,
   new: () => nodeSheet(),
   edit: () => { const n = node(cur().id); if (n && !n.sys) nodeSheet(n); },
-  pickIcon: b => { pick.icon = b.dataset.v; document.querySelectorAll('#nIcons button').forEach(x => x.classList.toggle('on', x === b)); },
+  pickIcon: b => { pick.icon = b.dataset.v; $('#emNow').textContent = pick.icon; document.querySelectorAll('#nIcons button').forEach(x => x.classList.toggle('on', x === b)); },
   pickColor: b => { pick.color = b.dataset.v; document.querySelectorAll('#nColors button').forEach(x => x.classList.toggle('on', x === b)); },
   saveNode: () => {
     const name = $('#nName').value.trim(); if (!name) { $('#nName').focus(); return; }
@@ -710,18 +736,30 @@ const A = {
   qNote: () => { sheet(`<h3>Nota rápida → Organizar</h3><div class="ed" id="qTx" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escribe… *negrita*, _cursiva_, - listas"></div><div class="acts"><button data-act="close">Cancelar</button><button class="primary" data-act="qSave">Guardar</button></div>`); bindEditor($('#qTx')); setTimeout(() => $('#qTx')?.focus(), 50); },
   qSave: () => { const t = $('#qTx').textContent.trim(); if (!t) return; closeSheet(); addMsg({kind:'text', text:t}); },
   mDel: () => { const m = touch(S.msgs.find(x => x.id === pick.mid)); m.del = Date.now(); save(); closeSheet(); refreshChat(false); toast('Movido a la papelera'); },
-  trash: trashSheet,
+  trash: () => trashSheet(),
+  tToggle: b => { const k = b.dataset.v; pick.sel.has(k) ? pick.sel.delete(k) : pick.sel.add(k); pick.confirm = false; trashSheet(true); },
+  tAll: () => { const it = trashItems(); pick.sel = pick.sel.size === it.length ? new Set() : new Set(it.map(x => x.k + ':' + x.id)); pick.confirm = false; trashSheet(true); },
+  tRestoreSel: () => { pick.sel.forEach(k => { const [t, id] = [k.slice(0, 1), k.slice(2)]; const o = t === 'n' ? node(id) : S.msgs.find(x => x.id === id); if (o) { touch(o); delete o.del; } }); const n = pick.sel.size; save(); render(); trashSheet(); toast(n + ' restaurado' + (n > 1 ? 's' : '')); },
+  tKillSel: b => { if (!pick.confirm) { pick.confirm = true; b.textContent = '¿Seguro? Toca otra vez · no se puede deshacer'; return; } const n = pick.sel.size; pick.sel.forEach(k => killItem(k.slice(0, 1), k.slice(2))); trashSheet(); toast(n + ' borrado' + (n > 1 ? 's' : '') + ' para siempre'); },
   tRestore: b => { const o = b.dataset.k === 'n' ? node(b.dataset.v) : S.msgs.find(x => x.id === b.dataset.v); if (o) { touch(o); delete o.del; } save(); render(); trashSheet(); toast('Restaurado'); },
   tKill: b => { killItem(b.dataset.k, b.dataset.v); trashSheet(); },
   tEmpty: b => { if (!pick.confirm) { pick.confirm = true; b.textContent = '¿Seguro? No se puede deshacer'; return; } trashItems().forEach(x => killItem(x.k, x.id)); trashSheet(); toast('Papelera vaciada'); },
   ord: () => { cur().ord = !cur().ord; renderList(); },
+  editTopic: b => { const n = node(b.dataset.v); if (n) nodeSheet(n); },
   topicDel: b => { const n = touch(node(b.dataset.v)); n.del = Date.now(); delete n.order; save(); renderList(); toast('«' + n.name + '» a la papelera'); },
   speed: () => { rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; document.querySelectorAll('audio').forEach(a => a.playbackRate = rate); document.querySelectorAll('.spd').forEach(x => x.textContent = rateTxt()); },
   cloud: () => { closeSheet(); window.CloudBackup ? CloudBackup.open() : toast('Sincronización no disponible aquí'); },
   theme: b => { cfg.theme = b.dataset.v; saveCfg(); settingsSheet(); },
   export: exportAll, import: () => $('#fImport').click(),
-  wipe: b => {
-    if (!pick.wipe) { pick.wipe = true; b.textContent = '¿Seguro? Toca otra vez: no se puede deshacer'; return; }
+  wipe: () => {
+    const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; pick.code = Array.from({length:6}, () => AB[Math.floor(Math.random() * AB.length)]).join('');
+    sheet(`<h3>🧨 Borrar todo</h3><div class="info" style="margin:0 0 12px">Se borran todos los topics, mensajes, fotos, audios y archivos${window.CloudBackup ? ', también en tus otros dispositivos si sincronizas' : ''}. No se puede deshacer.<br>Para confirmar, escribe este código:</div>
+      <div class="wcode">${pick.code}</div><input id="wipeIn" placeholder="Escribe el código" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6">
+      <div class="acts"><button data-act="close">Cancelar</button><button id="wipeGo" data-act="wipeGo" disabled>Borrar todo</button></div>`);
+    setTimeout(() => $('#wipeIn')?.focus(), 50);
+  },
+  wipeGo: () => {
+    if (($('#wipeIn')?.value || '').trim().toUpperCase() !== pick.code) return;
     bury([...S.nodes.filter(n => n.id !== 'inbox').map(n => n.id), ...S.msgs.map(m => m.id)]);
     S.msgs.forEach(m => { if (m.blob) delBlob(m.blob); });
     S = {nodes:[{...INBOX}], msgs:[], gone:S.gone}; save(); nav = [{t:'home'}]; render(); toast('Todo borrado: empiezas de cero');
@@ -748,6 +786,11 @@ $('#fFile').addEventListener('change', async e => {
   if (/^image\/(jpeg|png|webp|heic|heif|gif)$/.test(f.type)) return addMedia('photo', await shrink(f));
   if (f.size > MAX_FILE) return toast('Archivo demasiado grande (máx. 20 MB)');
   addMedia('file', f, null, {name:f.name});
+});
+const firstGrapheme = t => { try { const g = new Intl.Segmenter(undefined, {granularity:'grapheme'}).segment(t)[Symbol.iterator]().next().value; return g ? g.segment : ''; } catch (e) { return Array.from(t)[0] || ''; } };
+document.addEventListener('input', e => {
+  if (e.target.id === 'nEmoji') { const g = firstGrapheme(e.target.value.trim()); if (!g) return; pick.icon = g; $('#emNow').textContent = g; e.target.value = g; document.querySelectorAll('#nIcons button').forEach(x => x.classList.toggle('on', x.dataset.v === g)); }
+  if (e.target.id === 'wipeIn') { const ok = e.target.value.trim().toUpperCase() === pick.code; $('#wipeGo').disabled = !ok; $('#wipeGo').classList.toggle('danger', ok); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'subName') { e.preventDefault(); A.subCreate(); } if (e.key === 'Enter' && (e.target.id === 'aT' || e.target.id === 'nName')) { e.preventDefault(); (e.target.id === 'aT' ? A.aSave : A.saveNode)(); } });
 $('#fImport').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importAll(f); });
@@ -786,7 +829,7 @@ function ensureInbox() { if (!node('inbox')) S.nodes.unshift({...INBOX}); }
   const st = await get('kv', 'state'); const c = await get('kv', 'cfg');
   if (c) cfg = {...cfg, ...c};
   if (st && st.nodes) S = {gone:{}, ...st};
-  ensureInbox(); migrate(); purgeOld(); applyTheme(); render();
+  ensureInbox(); migrate(); applyTheme(); render();
   try { caches.delete('transformers-cache'); } catch (e) {}
   if (window.CloudBackup) CloudBackup.init({
     app: 'mind-harvest',

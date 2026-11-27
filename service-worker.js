@@ -1,6 +1,6 @@
 // Mind Harvest offline helper. Online: always loads the newest version. Offline: opens the saved copy.
 // Change the version below whenever you replace index.html or backup.js.
-const CACHE = 'vr-mind-harvest-v2';
+const CACHE = 'vr-mind-harvest-v3';
 const FILES = ['./', './index.html', './backup.js', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

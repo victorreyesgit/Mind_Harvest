@@ -14,6 +14,7 @@ Installable PWA served by GitHub Pages; data lives on the device (IndexedDB) and
 - `manifest.json`, icons
 
 ## Features
+- Lists as a second kind of topic: accordion sections with big titles, nested lines marked by level symbols (square, star, hexagon…), swipe → / ← to change level, "Convertir en checklist" with strike-through and "Desmarcar todo"
 - Quick capture on the home screen (note / instant photo / audio / file → Organizar)
 - Organizar: swipe left to move a message to a topic
 - Topics: swipe left = subtopic (one per message), swipe right = reply; writing inside a subtopic files the message there

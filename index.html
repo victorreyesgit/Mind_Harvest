@@ -94,6 +94,23 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .shutter{position:relative;width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box;margin-bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center}
 .shutter:active{transform:scale(.92)}
 .wcode{font:800 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center;padding:14px;border-radius:14px;background:var(--bg);margin-bottom:10px;user-select:none;-webkit-user-select:none}
+.chev{display:inline-block;transition:transform .2s;font-size:12px}.chev.op{transform:rotate(90deg)}
+.lbody{flex:1;overflow-y:auto;padding:12px 12px 24px}
+.lbody>*{max-width:600px;margin-left:auto;margin-right:auto}
+.ln-sec{background:var(--card);border-radius:16px;margin-bottom:10px;padding:6px 10px 10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ln-row{display:flex;align-items:flex-start;gap:6px;padding:3px 0;touch-action:pan-y;transition:transform .12s, background .6s;border-radius:8px}
+.ln-row.flash{background:var(--hl)}
+.ln-head .ln-tx{font-size:19px;font-weight:800}
+.ln-ico{width:28px;height:28px;display:grid;place-items:center;flex:none;padding:0;color:var(--accent);text-align:center}
+.ln-tx{flex:1;min-height:24px;padding:2px 4px;margin:0 -4px;border-radius:6px;outline:none;font-size:15.5px;line-height:1.45;cursor:text;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+.ln-tx:focus{background:var(--bg)}
+.ln-tx:empty::before{content:attr(data-ph);color:var(--muted)}
+.ln-chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;color:var(--on);margin:3px 2px 0;padding:0;text-align:center}
+.ln-chk.on{background:var(--accent);border-color:var(--accent)}
+.ln-row.done .ln-tx{text-decoration:line-through;color:var(--muted)}
+.ln-add{display:block;margin:8px 0 0;height:38px;padding:0 12px;border-radius:10px;border:1.5px dashed color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent);font-weight:700;font-size:14px;text-align:center}
+.ln-help{font-size:12px;color:var(--muted);text-align:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.list button small{margin-left:auto}
 .info{font-size:13px;color:var(--muted);margin:-6px 0 12px}
 .lrow{display:flex;align-items:center;justify-content:space-between}
 .lk{font-size:13px;font-weight:700;color:var(--accent);padding:6px 4px}
@@ -173,7 +190,7 @@ audio{display:block;width:240px;max-width:100%;height:40px;margin:2px 0 3px}
 <script src="backup.js"></script>
 <script>
 {
-const VERSION = 'v2.1';
+const VERSION = 'v2.2';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -222,8 +239,10 @@ function pathOf(id) { const out = []; let n = node(id); while (n) { out.unshift(
 function desc(id) { const out = []; const walk = p => kids(p).forEach(k => { out.push(k); walk(k.id); }); walk(id); return out; }
 function isIn(id, anc) { let n = node(id); while (n) { if (n.parent === anc) return true; n = node(n.parent); } return false; }
 function lastTs(n) { if (n.type === 'chat') { const m = msgsOf(n.id); return m.length ? m[m.length - 1].ts : n.ts; } return Math.max(n.ts, ...desc(n.id).map(lastTs)); }
-function mkNode(name, icon, color) {
-  const n = {id:uid(), type:'chat', name, parent:null, icon, color, subs:[], ts:Date.now(), u:Date.now()};
+function mkNode(name, icon, color, type = 'chat') {
+  const n = type === 'list'
+    ? {id:uid(), type:'list', name, parent:null, icon, color, items:[], check:false, open:[], fold:[], ts:Date.now(), u:Date.now()}
+    : {id:uid(), type:'chat', name, parent:null, icon, color, subs:[], ts:Date.now(), u:Date.now()};
   S.nodes.push(n); save(); return n;
 }
 function removeNode(id) {
@@ -282,21 +301,22 @@ async function blobURL(id) {
 const cur = () => nav[nav.length - 1];
 function go(v) { nav.push(v); render(); }
 function back() { if (nav.length > 1) { nav.pop(); render(); } }
-function open(id, hl) { const n = node(id); if (!n || !aliveNode(id)) return; go({t:'chat', id, hl, sub:null}); }
+function open(id, hl) { const n = node(id); if (!n || !aliveNode(id)) return; go(n.type === 'list' ? {t:'list', id, hl} : {t:'chat', id, hl, sub:null}); }
 
 /* ---------- rendering ---------- */
-const topics = () => sortSibs(S.nodes.filter(n => n.type === 'chat' && !n.sys && !n.del));
+const topics = () => sortSibs(S.nodes.filter(n => (n.type === 'chat' || n.type === 'list') && !n.sys && !n.del));
+const chatTopics = () => topics().filter(n => n.type === 'chat');
 const subsOf = c => (c && c.subs) || [];
 const subName = (c, id) => (subsOf(c).find(x => x.id === id) || {}).name || '';
 function row(n, ord) {
-  const inner = `<span class="ico">${esc(n.icon || '💬')}</span><span class="rt"><b>${esc(n.name)}</b><small>${esc(preview(msgsOf(n.id).at(-1)))}</small></span>`;
+  const inner = `<span class="ico">${esc(n.icon || (n.type === 'list' ? '📋' : '💬'))}</span><span class="rt"><b>${esc(n.name)}</b><small>${esc(n.type === 'list' ? listSummary(n) : preview(msgsOf(n.id).at(-1)))}</small></span>`;
   const st = `style="--c:${esc(n.color || COLORS[0])}"`;
   if (ord && !n.sys) return `<div class="row ord" data-drag="${esc(n.id)}" ${st}><button class="xdel" data-act="topicDel" data-v="${esc(n.id)}" aria-label="Borrar ${esc(n.name)}">✕</button>${inner}<span class="grip" aria-hidden="true">⠿</span></div>`;
   return `<button class="row${n.sys ? ' inbox' : ''}" data-open="${esc(n.id)}" ${st}>${inner}</button>`;
 }
 function erow(n) {
   return `<div class="erow" data-drag="${esc(n.id)}" style="--c:${esc(n.color || COLORS[0])}"><span class="grip" aria-label="Arrastrar para ordenar">⠿</span>
-    <button class="ico" data-act="editTopic" data-v="${esc(n.id)}" aria-label="Editar ${esc(n.name)}">${esc(n.icon || '💬')}</button>
+    <button class="ico" data-act="editTopic" data-v="${esc(n.id)}" aria-label="Editar ${esc(n.name)}">${esc(n.icon || (n.type === 'list' ? '📋' : '💬'))}</button>
     <div class="ebody"><button class="ename" data-act="editTopic" data-v="${esc(n.id)}">${esc(n.name)}</button>
       <textarea data-desc="${esc(n.id)}" rows="1" maxlength="160" placeholder="Descripción corta…">${esc(n.desc || '')}</textarea></div>
     <button class="xdel" data-act="topicDel" data-v="${esc(n.id)}" aria-label="Mandar ${esc(n.name)} a la papelera">✕</button></div>`;
@@ -306,20 +326,22 @@ function listHTML() {
   let h = row(node('inbox'));
   h += `<div class="label lrow"><span>Topics</span><button class="lk" data-act="ord">${ord ? 'Listo' : 'Editar'}</button></div>`;
   if (ord && ts.length) h += `<div class="info" style="margin:0 2px 8px">Arrastra ⠿ para ordenar · toca el icono o el nombre para editarlo · la descripción solo la ves aquí</div>`;
-  if (!ts.length) h += `<div class="empty">${ord ? 'Crea tu primer topic.' : 'Toca «Editar» para crear tu primer topic.'}</div>`;
+  if (!ts.length) h += `<div class="empty">${ord ? 'Crea tu primer chat o lista.' : 'Toca «Editar» para crear tu primer chat o lista.'}</div>`;
   else if (ord) h += `<div class="elist" id="elist">` + ts.map(erow).join('') + '</div>';
   else h += `<div class="grid">` + ts.map(n => row(n)).join('') + '</div>';
-  return h + (ord ? `<div class="addtop"><button class="dash" data-act="new">+ Topic</button></div>` : '');
+  return h + (ord ? `<div class="addtop"><button class="dash" data-act="newPick">+ Nuevo</button></div>` : '');
 }
 const searchText = m => [m.title, m.name, m.text].filter(Boolean).join(' · ');
 function resultsHTML(q) {
   q = q.trim().toLowerCase(); if (!q) return null;
   const ns = topics().filter(n => n.name.toLowerCase().includes(q));
   const ms = S.msgs.filter(m => aliveMsg(m) && searchText(m).toLowerCase().includes(q)).sort((a, b) => b.ts - a.ts).slice(0, 100);
-  if (!ns.length && !ms.length) return `<div class="empty">Sin resultados.</div>`;
+  const ls = []; topics().filter(n => n.type === 'list').forEach(n => (n.items || []).forEach(it => { if ((it.t || '').toLowerCase().includes(q)) ls.push([n, it]); }));
+  if (!ns.length && !ms.length && !ls.length) return `<div class="empty">Sin resultados.</div>`;
   const where = m => { const c = node(m.chat), sn = subName(c, m.sub); return (c ? c.name : '') + (sn ? ' › ' + sn : ''); };
   const ico = m => m.kind === 'audio' ? '🎤 ' : m.kind === 'file' ? '📎 ' : m.kind === 'photo' ? '📷 ' : '';
   return (ns.length ? `<div class="label">Topics</div><div class="grid">` + ns.map(n => row(n)).join('') + '</div>' : '')
+    + (ls.length ? `<div class="label">En listas (${ls.length})</div>` + ls.slice(0, 60).map(([n, it]) => `<button class="hit" data-lhit="${esc(n.id + ':' + it.id)}"><small>📋 ${esc(n.name)}</small>${snippet(it.t, q)}</button>`).join('') : '')
     + (ms.length ? `<div class="label">Mensajes (${ms.length})</div>` + ms.map(m => `<button class="hit" data-hit="${esc(m.id)}"><small>${esc(where(m))} · ${when(m.ts)}</small>${ico(m)}${snippet(searchText(m), q)}</button>`).join('') : '');
 }
 function renderList() {
@@ -352,6 +374,7 @@ function render() {
     $('#q').addEventListener('input', e => { v.q = e.target.value; renderList(); });
     return;
   }
+  if (v.t === 'list') return renderListView();
   const c = node(v.id); if (!c || !aliveNode(c.id)) { nav = [{t:'home'}]; return render(); }
   if (v.sub && !subsOf(c).some(x => x.id === v.sub)) v.sub = null;
   const pins = msgsOf(c.id).filter(m => m.pin);
@@ -470,15 +493,16 @@ function showRec(on) {
 function sheet(h) { $('#panel').innerHTML = h; $('#sheet').hidden = false; }
 function closeSheet() { $('#sheet').hidden = true; if (rec && !$('#recbar')) stopRec(true); }
 let pick = {};
-function nodeSheet(n) {
-  pick = {id:n?.id, icon:n?.icon || '💬', color:n?.color || COLORS[0], confirm:false};
-  sheet(`<h3>${n ? 'Editar topic' : 'Nuevo topic'}</h3>
-    <input id="nName" placeholder="Nombre del topic" value="${esc(n?.name || '')}" maxlength="60">
+function nodeSheet(n, type) {
+  type = n ? n.type : (type || 'chat'); const isList = type === 'list', word = isList ? 'lista' : 'chat';
+  pick = {id:n?.id, type, icon:n?.icon || (isList ? '📋' : '💬'), color:n?.color || COLORS[0], confirm:false};
+  sheet(`<h3>${n ? 'Editar ' + word : 'Nuevo ' + word}</h3>
+    <input id="nName" placeholder="Nombre ${isList ? 'de la lista' : 'del chat'}" value="${esc(n?.name || '')}" maxlength="60">
     <div class="sub" style="margin-bottom:6px">Icono · toca uno o escribe cualquier emoji</div><div class="emrow"><span class="emnow" id="emNow">${esc(pick.icon)}</span><input id="nEmoji" placeholder="Escribe un emoji 🙂" autocomplete="off" aria-label="Emoji desde el teclado"></div><div class="icons" id="nIcons">${ICONS.map(i => `<button data-act="pickIcon" data-v="${i}" class="${i === pick.icon ? 'on' : ''}">${i}</button>`).join('')}</div>
     <div class="sub" style="margin-bottom:6px">Color</div><div class="icons" id="nColors">${COLORS.map(c => `<button data-act="pickColor" data-v="${c}" class="sw${c === pick.color ? ' on' : ''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>
-    ${n && subsOf(n).length ? `<div class="sub" style="margin-bottom:6px">Subtopics</div>${subsOf(n).map(x => `<div class="subrow"><input data-sub="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nombre del subtopic"><button data-act="subDel" data-v="${esc(x.id)}" aria-label="Borrar subtopic">🗑️</button></div>`).join('')}<div class="info" style="margin:4px 0 10px">Borrar un subtopic no borra sus mensajes: siguen en «Todos».</div>` : ''}
+    ${n && !isList && subsOf(n).length ? `<div class="sub" style="margin-bottom:6px">Subtopics</div>${subsOf(n).map(x => `<div class="subrow"><input data-sub="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nombre del subtopic"><button data-act="subDel" data-v="${esc(x.id)}" aria-label="Borrar subtopic">🗑️</button></div>`).join('')}<div class="info" style="margin:4px 0 10px">Borrar un subtopic no borra sus mensajes: siguen en «Todos».</div>` : ''}
     <div class="acts"><button data-act="close">Cancelar</button><button class="primary" data-act="saveNode">Guardar</button></div>
-    ${n ? `<div class="acts"><button class="danger" data-act="delNode" id="delNode">🗑️ Topic a la papelera</button></div>` : ''}`);
+    ${n ? `<div class="acts"><button class="danger" data-act="delNode" id="delNode">🗑️ ${isList ? 'Lista' : 'Chat'} a la papelera</button></div>` : ''}`);
   setTimeout(() => { const i = $('#nName'); if (i && !n) i.focus(); }, 50);
 }
 function msgSheet(m) {
@@ -544,9 +568,9 @@ function killItem(k, id) {
 }
 function moveSheet() {
   const m = S.msgs.find(x => x.id === pick.mid);
-  const list = [node('inbox'), ...topics()].filter(c => c && c.id !== m.chat);
+  const list = [node('inbox'), ...chatTopics()].filter(c => c && c.id !== m.chat);
   sheet(`<h3>Mover a…</h3><div class="list">${list.map(c => `<button data-act="mMoveTo" data-v="${esc(c.id)}">${esc(c.icon || '💬')} ${esc(c.name)}</button>`).join('') || '<div class="empty">Crea primero un topic.</div>'}</div>
-    <div class="list"><button data-act="mMoveNew">＋ Nuevo topic</button></div>
+    <div class="list"><button data-act="mMoveNew">＋ Nuevo chat</button></div>
     <div class="acts"><button data-act="close">Cancelar</button></div>`);
 }
 function moveTo(m, id) {
@@ -641,6 +665,130 @@ function bindDrag(grid) {
   grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
 }
 
+/* ---------- lists: accordion sections, level symbols, optional checklist ---------- */
+const LC = () => node(cur().id);
+const Lit = n => n.items || (n.items = []);
+const lEnd = (L, i) => { let j = i + 1; while (j < L.length && L[j].lv > L[i].lv) j++; return j; };
+const lKids = (L, i) => i + 1 < L.length && L[i + 1].lv > L[i].lv;
+const secOpen = (n, id) => (n.open || []).includes(id);
+const folded = (n, id) => (n.fold || []).includes(id);
+function listSummary(n) {
+  const L = Lit(n); if (!L.length) return n.check ? 'Checklist vacía' : 'Lista vacía';
+  if (n.check) { const t = L.filter(x => x.lv > 0), d = t.filter(x => x.done).length; return `☑ ${d}/${t.length} hechas`; }
+  return L.filter(x => x.lv === 0).map(x => x.t).filter(Boolean).slice(0, 3).join(' · ') || `${L.length} líneas`;
+}
+function poly(sides, filled, s) {
+  const r = s / 2 - 1.5, c = s / 2; const p = [];
+  if (sides === 5) for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; p.push([c + rr * Math.cos(a), c + rr * Math.sin(a)]); }
+  else { const o = sides === 4 ? -Math.PI / 4 : -Math.PI / 2; for (let i = 0; i < sides; i++) { const a = o + i * 2 * Math.PI / sides; p.push([c + r * Math.cos(a), c + r * Math.sin(a)]); } }
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><polygon points="${p.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${filled ? 'var(--accent)' : 'none'}" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+const levelSym = (lv, filled) => lv <= 0 ? '' : poly(lv + 3, filled, [0, 12, 13, 12, 11, 10][Math.min(lv, 5)]);
+function revealItem(n, iid) {
+  if (!n) return; const L = Lit(n), i = L.findIndex(x => x.id === iid); if (i < 0) return;
+  let lv = L[i].lv;
+  for (let j = i - 1; j >= 0 && lv > 0; j--) if (L[j].lv < lv) { lv = L[j].lv; if (lv === 0) { if (!secOpen(n, L[j].id)) n.open = [...(n.open || []), L[j].id]; } else n.fold = (n.fold || []).filter(x => x !== L[j].id); }
+}
+function listBodyHTML(n) {
+  const L = Lit(n), ck = it => `<button class="ln-chk${it.done ? ' on' : ''}" data-act="lChk" data-v="${esc(it.id)}" aria-label="Marcar hecho">${it.done ? '✓' : ''}</button>`;
+  const tx = (it, ph) => `<span class="ln-tx" contenteditable="true" data-lid="${esc(it.id)}" data-ph="${ph}" spellcheck="false">${esc(it.t)}</span>`;
+  let h = '';
+  L.forEach((it, i) => {
+    if (it.lv !== 0) return; const o = secOpen(n, it.id);
+    h += `<div class="ln-sec"><div class="ln-row ln-head" data-lrow="${esc(it.id)}"><button class="ln-ico" data-act="lTog" data-v="${esc(it.id)}" aria-label="Abrir o cerrar sección"><span class="chev${o ? ' op' : ''}">▶</span></button>${tx(it, 'Título de sección')}</div>`;
+    if (o) {
+      let hide = 99;
+      for (let j = i + 1; j < lEnd(L, i); j++) {
+        const c = L[j]; if (c.lv > hide) continue; hide = 99;
+        const k = lKids(L, j), f = k && folded(n, c.id); if (f) hide = c.lv;
+        const lead = n.check ? (k ? `<button class="ln-ico" data-act="lFold" data-v="${esc(c.id)}" aria-label="Plegar"><span class="chev${f ? '' : ' op'}">▶</span></button>` : '') + ck(c)
+          : `<button class="ln-ico" data-act="lFold" data-v="${esc(c.id)}" aria-label="${k ? 'Plegar o desplegar' : 'Nivel'}">${levelSym(c.lv, k)}</button>`;
+        h += `<div class="ln-row${n.check && c.done ? ' done' : ''}" data-lrow="${esc(c.id)}" style="padding-left:${(c.lv - 1) * 20 + 4}px">${lead}${tx(c, 'Escribe…')}</div>`;
+      }
+      h += `<button class="ln-add" data-act="lAddIn" data-v="${esc(it.id)}">＋ ${n.check ? 'Tarea' : 'Punto'}</button>`;
+    }
+    h += '</div>';
+  });
+  if (!L.length) h += `<div class="empty" style="text-align:center;margin:30px 0 10px">Empieza con una sección: un título grande que luego se despliega.</div>`;
+  return h + `<button class="ln-add" data-act="lAddSec">＋ Sección</button>`;
+}
+function renderListView() {
+  const v = cur(), n = node(v.id); if (!n || !aliveNode(n.id)) { nav = [{t:'home'}]; return render(); }
+  $('#app').innerHTML = `<div class="chatv">
+    <div class="ch"><button class="ib" data-act="back" aria-label="Atrás">‹</button><span class="ico" style="--c:${esc(n.color || COLORS[0])}">${esc(n.icon || '📋')}</span>
+      <div class="ct"><b>${esc(n.name)}</b><small id="lsum">${esc(n.check ? 'Checklist · ' + listSummary(n) : 'Lista')}</small></div>
+      <button class="ib" data-act="lMenu" aria-label="Opciones de la lista">⋯</button></div>
+    <div class="lbody" id="lbody">${listBodyHTML(n)}</div>
+    <div class="ln-help">Toca para escribir · Enter: línea nueva · desliza → / ← para cambiar de nivel</div></div>`;
+  bindListEditor($('#lbody'));
+  if (v.hl) { const el = document.querySelector(`[data-lrow="${CSS.escape(v.hl)}"]`); if (el) { el.scrollIntoView({block:'center'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); } v.hl = null; }
+}
+function drawList(focusId, atStart) {
+  const box = $('#lbody'), n = LC(); if (!box || !n) return; const top = box.scrollTop;
+  box.innerHTML = listBodyHTML(n); box.scrollTop = top;
+  const sum = $('#lsum'); if (sum) sum.textContent = n.check ? 'Checklist · ' + listSummary(n) : 'Lista';
+  if (focusId) { const el = box.querySelector(`[data-lid="${CSS.escape(focusId)}"]`); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(!!atStart); const s = getSelection(); s.removeAllRanges(); s.addRange(r); el.scrollIntoView({block:'nearest'}); } }
+}
+const lChanged = (n, focusId, atStart) => { touch(n); save(); drawList(focusId, atStart); };
+function lNewAfter(n, i) {
+  const L = Lit(n), it = L[i]; let at, lv;
+  if (it.lv === 0 || (lKids(L, i) && !folded(n, it.id))) { at = i + 1; lv = it.lv + 1; if (it.lv === 0 && !secOpen(n, it.id)) n.open = [...(n.open || []), it.id]; }
+  else { at = lEnd(L, i); lv = it.lv; }
+  const x = {id:uid(), lv, t:'', done:false}; L.splice(at, 0, x); lChanged(n, x.id);
+}
+function lShift(n, i, d) {
+  const L = Lit(n), it = L[i], e = lEnd(L, i);
+  if (d > 0 ? (i === 0 || L[i - 1].lv < it.lv) : it.lv === 0) return;
+  for (let j = i; j < e; j++) L[j].lv += d;
+  for (let p = i - 1; p >= 0; p--) if (L[p].lv === it.lv - 1) { if (L[p].lv === 0 && !secOpen(n, L[p].id)) n.open = [...(n.open || []), L[p].id]; n.fold = (n.fold || []).filter(x => x !== L[p].id); break; }
+  if (it.lv === 0) n.open = [...(n.open || []), it.id];
+  lChanged(n, it.id);
+}
+let lSwallow = false;
+function bindListEditor(box) {
+  box.addEventListener('input', e => { const id = e.target.dataset?.lid; if (!id) return; const n = LC(), it = Lit(n).find(x => x.id === id); if (!it) return; it.t = e.target.textContent; touch(n); save(); });
+  box.addEventListener('paste', e => { if (!e.target.dataset?.lid) return; e.preventDefault(); const t = (e.clipboardData?.getData('text/plain') || '').replace(/\s*\n\s*/g, ' '); document.execCommand('insertText', false, t); });
+  box.addEventListener('keydown', e => {
+    const id = e.target.dataset?.lid; if (!id || e.isComposing) return;
+    const n = LC(), L = Lit(n), i = L.findIndex(x => x.id === id); if (i < 0) return;
+    if (e.key === 'Enter') { e.preventDefault(); L[i].t = e.target.textContent; lNewAfter(n, i); }
+    else if (e.key === 'Backspace' && !e.target.textContent && !lKids(L, i)) { e.preventDefault(); const prev = L[i - 1]; L.splice(i, 1); lChanged(n, prev && prev.id); }
+    else if (e.key === 'Tab') { e.preventDefault(); L[i].t = e.target.textContent; lShift(n, i, e.shiftKey ? -1 : 1); }
+  });
+  let sw = null;
+  box.addEventListener('pointerdown', e => { lSwallow = false; const r = e.target.closest('[data-lrow]'); if (!r || e.target.closest('button') || e.button > 0) return; sw = {r, x:e.clientX, y:e.clientY, dx:0, on:false}; });
+  box.addEventListener('pointermove', e => {
+    if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.on) { if (Math.abs(dy) > 12) { sw = null; return; } if (Math.abs(dx) < 14) return; sw.on = true; try { sw.r.setPointerCapture(e.pointerId); } catch (_) {} getSelection().removeAllRanges(); }
+    sw.dx = Math.max(-80, Math.min(80, dx)); sw.r.style.transform = `translateX(${sw.dx}px)`;
+  });
+  const end = () => {
+    if (!sw) return; const {r, on, dx} = sw; sw = null; r.style.transform = ''; if (!on) return; lSwallow = true;
+    if (Math.abs(dx) < 45) return; const n = LC(), L = Lit(n), i = L.findIndex(x => x.id === r.dataset.lrow); if (i < 0) return;
+    const ed = r.querySelector('[data-lid]'); if (ed) L[i].t = ed.textContent; document.activeElement?.blur?.(); lShift(n, i, dx > 0 ? 1 : -1);
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  box.addEventListener('click', e => { if (lSwallow) { lSwallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+}
+const LIST_ACTS = {
+  lTog: b => { const n = LC(), id = b.dataset.v; n.open = secOpen(n, id) ? n.open.filter(x => x !== id) : [...(n.open || []), id]; touch(n); save(); drawList(); },
+  lFold: b => { const n = LC(), L = Lit(n), i = L.findIndex(x => x.id === b.dataset.v); if (i < 0 || !lKids(L, i)) return; const id = b.dataset.v; n.fold = folded(n, id) ? n.fold.filter(x => x !== id) : [...(n.fold || []), id]; touch(n); save(); drawList(); },
+  lChk: b => { const n = LC(), it = Lit(n).find(x => x.id === b.dataset.v); if (!it) return; it.done = !it.done; lChanged(n); },
+  lAddIn: b => { const n = LC(), L = Lit(n), i = L.findIndex(x => x.id === b.dataset.v); if (i < 0) return; const x = {id:uid(), lv:1, t:'', done:false}; L.splice(lEnd(L, i), 0, x); lChanged(n, x.id); },
+  lAddSec: () => { const n = LC(), x = {id:uid(), lv:0, t:'', done:false}; Lit(n).push(x); n.open = [...(n.open || []), x.id]; lChanged(n, x.id); },
+  lMenu: () => { const n = LC(), any = Lit(n).some(x => x.done); sheet(`<h3>${esc(n.name)}</h3><div class="list">
+      <button data-act="lConv">${n.check ? '• Convertir en lista' : '☑️ Convertir en checklist'}</button>
+      ${n.check && any ? `<button data-act="lUncheck">↺ Desmarcar todo</button>` : ''}
+      <button data-act="lAll">${Lit(n).filter(x => x.lv === 0).every(x => secOpen(n, x.id)) ? '▸ Cerrar todas las secciones' : '▾ Abrir todas las secciones'}</button>
+      <button data-act="lEdit">✏️ Editar lista</button>
+      <button data-act="lDel">🗑️ Lista a la papelera</button></div><div class="acts"><button data-act="close">Cerrar</button></div>`); },
+  lConv: () => { const n = LC(); n.check = !n.check; closeSheet(); lChanged(n); toast(n.check ? 'Convertida en checklist' : 'Convertida en lista'); },
+  lUncheck: () => { const n = LC(); Lit(n).forEach(x => x.done = false); closeSheet(); lChanged(n); toast('Todo desmarcado'); },
+  lAll: () => { const n = LC(), secs = Lit(n).filter(x => x.lv === 0).map(x => x.id), all = secs.every(id => secOpen(n, id)); n.open = all ? [] : secs; n.fold = []; closeSheet(); lChanged(n); },
+  lEdit: () => nodeSheet(LC()),
+  lDel: () => { const n = touch(LC()); n.del = Date.now(); delete n.order; save(); nav = [{t:'home'}]; render(); toast('Lista movida a la papelera'); },
+};
+
 /* ---------- instant camera: live preview, shutter sends the photo at once ---------- */
 let cam = null;
 async function openCamera(facing = 'environment') {
@@ -689,7 +837,10 @@ function bindSwipe(box) {
 const A = {
   back, close: closeSheet, settings: settingsSheet,
   new: () => nodeSheet(),
+  newPick: () => sheet(`<h3>¿Qué quieres crear?</h3><div class="list"><button data-act="newChat">💬 Chat<small>Mensajes, fotos, audios y archivos</small></button><button data-act="newList">📋 Lista<small>Secciones desplegables o checklist</small></button></div><div class="acts"><button data-act="close">Cancelar</button></div>`),
+  newChat: () => nodeSheet(null, 'chat'), newList: () => nodeSheet(null, 'list'),
   edit: () => { const n = node(cur().id); if (n && !n.sys) nodeSheet(n); },
+  ...LIST_ACTS,
   pickIcon: b => { pick.icon = b.dataset.v; $('#emNow').textContent = pick.icon; document.querySelectorAll('#nIcons button').forEach(x => x.classList.toggle('on', x === b)); },
   pickColor: b => { pick.color = b.dataset.v; document.querySelectorAll('#nColors button').forEach(x => x.classList.toggle('on', x === b)); },
   saveNode: () => {
@@ -699,7 +850,7 @@ const A = {
       document.querySelectorAll('[data-sub]').forEach(i => { const x = subsOf(n).find(y => y.id === i.dataset.sub); if (x && i.value.trim()) x.name = i.value.trim(); });
       save(); render();
     } else {
-      const n = mkNode(name, pick.icon, pick.color); closeSheet();
+      const n = mkNode(name, pick.icon, pick.color, pick.type || 'chat'); closeSheet();
       if (pick.thenMove) { const m = S.msgs.find(x => x.id === pick.thenMove); if (m) return moveTo(m, n.id); }
       open(n.id);
     }
@@ -730,7 +881,7 @@ const A = {
   mPin: () => { const m = S.msgs.find(x => x.id === pick.mid); touch(m); m.pin = !m.pin; save(); render(); },
   mMove: moveSheet,
   mMoveTo: b => moveTo(S.msgs.find(x => x.id === pick.mid), b.dataset.v),
-  mMoveNew: () => { const mid = pick.mid; nodeSheet(); pick.thenMove = mid; },
+  mMoveNew: () => { const mid = pick.mid; nodeSheet(null, 'chat'); pick.thenMove = mid; },
   mReply: () => { closeSheet(); setReply(pick.mid); },
   replyCancel: () => setReply(null),
   qNote: () => { sheet(`<h3>Nota rápida → Organizar</h3><div class="ed" id="qTx" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escribe… *negrita*, _cursiva_, - listas"></div><div class="acts"><button data-act="close">Cancelar</button><button class="primary" data-act="qSave">Guardar</button></div>`); bindEditor($('#qTx')); setTimeout(() => $('#qTx')?.focus(), 50); },
@@ -770,10 +921,11 @@ document.addEventListener('click', e => {
   if (e.target.closest('audio, a')) return;
   const jq = e.target.closest('[data-jump]'); if (jq) { const o = S.msgs.find(x => x.id === jq.dataset.jump); if (!o) return; if (o.chat === cur().id) { const el = document.getElementById('m-' + o.id); el?.scrollIntoView({block:'center', behavior:'smooth'}); el?.classList.add('flash'); setTimeout(() => el?.classList.remove('flash'), 1200); } else open(o.chat, o.id); return; }
   const img = e.target.closest('[data-img]'); if (img && img.src) { $('#vimg').src = img.src; $('#viewer').hidden = false; return; }
-  const t = e.target.closest('[data-act],[data-open],[data-hit],[data-m]'); if (!t) { if (e.target === $('#sheet')) closeSheet(); return; }
+  const t = e.target.closest('[data-act],[data-open],[data-hit],[data-lhit],[data-m]'); if (!t) { if (e.target === $('#sheet')) closeSheet(); return; }
   if (t.dataset.act) return A[t.dataset.act]?.(t);
   if (t.dataset.open) return open(t.dataset.open);
   if (t.dataset.hit) { const m = S.msgs.find(x => x.id === t.dataset.hit); if (m) open(m.chat, m.id); return; }
+  if (t.dataset.lhit) { const [nid, iid] = t.dataset.lhit.split(':'); revealItem(node(nid), iid); open(nid, iid); return; }
   if (t.dataset.m) { const m = S.msgs.find(x => x.id === t.dataset.m); if (m) msgSheet(m); }
 });
 $('#viewer').addEventListener('click', () => $('#viewer').hidden = true);
